@@ -26,10 +26,10 @@ public class MixinNetHandlerPlayServer_FixInstantMineGhostBlock {
     public EntityPlayerMP playerEntity;
 
     /**
-     * When the client thinks it can instantly mine a block, it removes it locally and only sends a "start digging"
-     * packet. If the server disagrees (slightly different break speed, reach check, canceled harvest...), vanilla
-     * never tells the client, leaving a ghost block. Status 1 and 2 already resync the block, so do the same for status
-     * 0.
+     * When the client instantly mines a block, it removes it locally and only sends a "start digging" packet. If the
+     * server disagrees (slightly different break speed, reach check, canceled harvest...), it doesn't send a block
+     * update packet to tell the client the state of the block that's on the server leaving a ghost block on the client.
+     * Status 1 and 2 already resync the block in the vanilla code, so we do the same for status 0.
      */
     @Inject(method = "processPlayerDigging", at = @At("RETURN"))
     private void hodgepodge$resyncBlockAfterStartDigging(C07PacketPlayerDigging packetIn, CallbackInfo ci) {
