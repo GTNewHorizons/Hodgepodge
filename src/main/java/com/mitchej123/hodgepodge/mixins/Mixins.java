@@ -192,11 +192,6 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.entity.player.MixinEntityPlayer_ItemThrower")
             .setApplyIf(() -> FixesConfig.addThrowerTagToDroppedItems)
             .setPhase(Phase.EARLY)),
-    SYNC_ITEM_THROWER(new MixinBuilder("Synchonize from server to client the thrower and pickup delay of an item entity")
-            .addCommonMixins("minecraft.packets.MixinS0EPacketSpawnObject_ItemThrower")
-            .addClientMixins("minecraft.network.MixinNetHandlerPlayClient_ItemThrower")
-            .setApplyIf(() -> FixesConfig.syncItemThrower)
-            .setPhase(Phase.EARLY)),
     FIX_PERSPECTIVE_CAMERA(new MixinBuilder("Camera Perspective Fix")
             .addClientMixins("minecraft.render.MixinEntityRenderer")
             .addExcludedMod(TargetedMod.ARCHAICFIX)
@@ -1219,7 +1214,8 @@ public enum Mixins implements IMixins {
             .setPhase(Phase.EARLY)),
     CLEAR_STALE_LOADING_SCREEN_INPUT(new MixinBuilder("Clear stale clicks made on the loading screen and prevent them from firing in the main menu")
             .addClientMixins("minecraft.client.MixinMinecraft_ClearStaleLoadingScreenInput")
-            .setApplyIf(() -> FixesConfig.clearStaleLoadingScreenInput).setPhase(Phase.EARLY)),
+            .setApplyIf(() -> FixesConfig.clearStaleLoadingScreenInput)
+            .setPhase(Phase.EARLY)),
     FIX_BREAKING_SPECIAL_ARMOR_WITH_THORNS_ENCHANTMENT(new MixinBuilder("Fix breaking electric and other special armor when Thorns enchantment is applied")
             .addCommonMixins("minecraft.item.MixinEnchantmentThorns_FixBreakingSpecialArmor")
             .setApplyIf(() -> FixesConfig.fixBreakingSpecialArmorWithThornsEnchantment)
@@ -1330,6 +1326,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.block.MixinFurnaceSaveItemBurnTimeToNBT")
             .setApplyIf(() -> FixesConfig.furnaceSaveItemBurnTimeToNBT)
             .setPhase(Phase.EARLY)),
+    DISABLE_PARTICLE_COLLISIONS(new MixinBuilder("Disable collisions for all EntityFX particles for performance")
+            .addClientMixins("minecraft.MixinEntityFX_DisableCollisions")
+            .setApplyIf(() -> TweaksConfig.disableParticleCollisions)
+            .setPhase(Phase.EARLY)),
     TRACK_INCOMING_PACKETS(new MixinBuilder("Track incoming packets for /packetstats")
             .addClientMixins("debug.MixinNetworkManager_TrackIncomingPackets")
             .setApplyIf(() -> DebugConfig.trackIncomingPackets)
@@ -1337,6 +1337,10 @@ public enum Mixins implements IMixins {
     CHANGE_RECEIVED_PACKET_COUNT_LIMIT_TO_TIME_LIMIT(new MixinBuilder("Change received packet count limit to time limit")
             .addClientMixins("minecraft.packets.MixinNetworkManager_ReceivedProcessingLimit")
             .setApplyIf(() -> FixesConfig.changeReceivedPacketCountLimitToTimeLimit)
+            .setPhase(Phase.EARLY)),
+    DROP_SINGLE_XP_ORB(new MixinBuilder("Always drop a single xp orb instead of subdividing into multiple")
+            .addCommonMixins("minecraft.entity.MixinEntityXPOrb_DropSingleOrb")
+            .setApplyIf(() -> TweaksConfig.dropSingleXpOrb)
             .setPhase(Phase.EARLY)),
     // endregion
 
@@ -1396,6 +1400,10 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixIc2ResourcePackTranslation)
             .addRequiredMod(TargetedMod.IC2)
             .setPhase(Phase.EARLY)),
+    LOCALIZE_IC2_NEI_TITLES(new MixinBuilder("Localize IC2 NEI recipe handler titles")
+            .addClientMixins("ic2.MixinIc2NeiHandlerTitles")
+            .addRequiredMod(TargetedMod.IC2)
+            .setPhase(Phase.LATE)),
     IC2_HOVER_MODE_FIX(new MixinBuilder()
             .addCommonMixins("ic2.MixinIc2QuantumSuitHoverMode")
             .setApplyIf(() -> FixesConfig.fixIc2HoverMode)
@@ -1967,6 +1975,10 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixExtraUtilitiesDrumEatingCells)
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
             .setPhase(Phase.LATE)),
+    LOCALIZE_EXTRA_UTILITIES_NEI_TITLES(new MixinBuilder("Localize Extra Utilities NEI recipe handler titles")
+            .addClientMixins("extrautilities.MixinExuNeiHandlerTitles")
+            .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
+            .setPhase(Phase.LATE)),
     FIX_GREENSCREEN_MICROBLOCKS(new MixinBuilder("Fix extra utilities Lapis Caelestis microblocks")
             .addClientMixins("extrautilities.MixinFullBrightMicroMaterial")
             .setApplyIf(() -> FixesConfig.fixExtraUtilitiesGreenscreenMicroblocks)
@@ -2199,9 +2211,35 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> MemoryConfig.leaks.fixBibliocraftTESRWorldLeak)
             .addRequiredMod(TargetedMod.BIBLIOCRAFT)
             .setPhase(Phase.LATE)),
+    BIBLIOCRAFT_ITEM_META_FIX(new MixinBuilder()
+            .addCommonMixins("bibliocraft.MixinBibliocraftItem_NameMetaSafety")
+            .addClientMixins("bibliocraft.MixinBibliocraftItem_TooltipMetaSafety")
+            .setApplyIf(() -> FixesConfig.bibliocraftNoCrashOnInvalidMeta)
+            .addRequiredMod(TargetedMod.BIBLIOCRAFT)
+            .setPhase(Phase.LATE)),
+    BIBLIOWOODS_ITEM_META_FIX(new MixinBuilder()
+            .addCommonMixins("bibliowood.forestry.MixinBiblioWoodItem_MetaSafety")
+            .setApplyIf(() -> FixesConfig.bibliowoodsNoCrashOnInvalidMeta)
+            .addRequiredMod(TargetedMod.BIBLIOWOODSFORESTRY)
+            .setPhase(Phase.LATE)),
     ZTONES_PACKET_FIX(new MixinBuilder("Packet Fix")
             .addCommonMixins("ztones.MixinZtonesPatchPacketExploits")
             .setApplyIf(() -> FixesConfig.fixZTonesPackets)
+            .addRequiredMod(TargetedMod.ZTONES)
+            .setPhase(Phase.LATE)),
+    ZTONES_DISABLE_SCROLL_SWAP(new MixinBuilder("Disable Z-Tones scroll swapping")
+            .addClientMixins("ztones.MixinCommonProxy_DisableScrollSwap")
+            .setApplyIf(() -> TweaksConfig.ztonesDisableScrollSwap)
+            .addRequiredMod(TargetedMod.ZTONES)
+            .setPhase(Phase.LATE)),
+    ZTONES_CYCLE_KEY(new MixinBuilder("Z-Tones scroll swapping uses a rebindable key instead of Alt/Ctrl")
+            .addClientMixins("ztones.MixinEventHandler_CycleKey")
+            .setApplyIf(() -> !TweaksConfig.ztonesDisableScrollSwap && TweaksConfig.ztonesCycleKeybind)
+            .addRequiredMod(TargetedMod.ZTONES)
+            .setPhase(Phase.LATE)),
+    ZTONES_REMOVE_SCROLL_TOOLTIP(new MixinBuilder("Remove the outdated Alt/Ctrl+Scroll tooltip from Z-Tones blocks")
+            .addClientMixins("ztones.MixinItemDecoBlocks2_RemoveTooltip")
+            .setApplyIf(() -> TweaksConfig.ztonesDisableScrollSwap || TweaksConfig.ztonesCycleKeybind)
             .addRequiredMod(TargetedMod.ZTONES)
             .setPhase(Phase.LATE)),
     ASP_RECIPE_FIX(new MixinBuilder("MT Core recipe fix")
