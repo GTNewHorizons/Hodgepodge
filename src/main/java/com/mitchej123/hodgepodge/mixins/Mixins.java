@@ -1047,6 +1047,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.network.MixinNetHandlePlayServer_FixWrongBlockPlacementCheck")
             .setApplyIf(() -> FixesConfig.fixWrongBlockPlacementDistanceCheck)
             .setPhase(Phase.EARLY)),
+    FIX_INSTANT_MINE_GHOST_BLOCKS(new MixinBuilder()
+            .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_FixInstantMineGhostBlock")
+            .setApplyIf(() -> FixesConfig.fixInstantMineGhostBlocks)
+            .setPhase(Phase.EARLY)),
     MOVED_TOO_QUICKLY_THRESHOLD(new MixinBuilder("Override the 'moved too quickly' server-side speed check threshold")
             .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_DisableMovedTooQuickly")
             .setApplyIf(() -> FixesConfig.movedTooQuicklyThreshold > 100.0D)
