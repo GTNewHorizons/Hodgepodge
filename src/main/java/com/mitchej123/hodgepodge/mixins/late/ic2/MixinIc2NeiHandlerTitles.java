@@ -19,7 +19,7 @@ import ic2.neiIntegration.core.recipehandler.SolidCannerRecipeHandler;
 public class MixinIc2NeiHandlerTitles {
 
     @ModifyReturnValue(method = "getRecipeName", at = @At("RETURN"))
-    public String modifyGetRecipeName(String original) {
+    private String modifyGetRecipeName(String original) {
         return StatCollector.translateToLocal("hodgepodge.nei.title." + getClass().getSimpleName());
     }
 }

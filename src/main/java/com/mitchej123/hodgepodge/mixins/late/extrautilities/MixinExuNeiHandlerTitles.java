@@ -14,7 +14,7 @@ import com.rwtema.extrautils.nei.MicroBlocksHandler;
 public class MixinExuNeiHandlerTitles {
 
     @ModifyReturnValue(method = "getRecipeName", at = @At("RETURN"))
-    public String getRecipeName(String original) {
+    private String modifyGetRecipeName(String original) {
         return StatCollector.translateToLocal("hodgepodge.nei.title." + getClass().getSimpleName());
     }
 }
