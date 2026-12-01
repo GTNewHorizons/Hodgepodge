@@ -11,6 +11,9 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mitchej123.hodgepodge.Compat;
+import com.mitchej123.hodgepodge.compat.AvaritiaCompat;
+import com.mitchej123.hodgepodge.config.SpeedupsConfig;
 
 @Mixin(EntityLivingBase.class)
 public abstract class MixinEntityLivingBase_MergeMobDrops extends MixinEntity_MergeMobDrops {
@@ -31,9 +34,20 @@ public abstract class MixinEntityLivingBase_MergeMobDrops extends MixinEntity_Me
         } finally {
             this.hp$eventDrops = null;
         }
+        if (Compat.isAvaritiaPresent() && SpeedupsConfig.mobsDropClusters) {
+            int stacksToDrop = 0;
+            if (!canceled) stacksToDrop += this.capturedDrops.size();
+            stacksToDrop += eventDrops.size();
+            if (stacksToDrop >= SpeedupsConfig.mobsDropClustersThreshold) {
+                if (!canceled) eventDrops.addAll(this.capturedDrops);
+                AvaritiaCompat.dropAsClusters(entity, eventDrops);
+                return true;
+            }
+        }
         for (final EntityItem item : eventDrops) {
             this.worldObj.spawnEntityInWorld(item);
         }
         return canceled;
     }
+
 }

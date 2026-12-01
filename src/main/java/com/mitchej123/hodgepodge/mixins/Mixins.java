@@ -1077,7 +1077,7 @@ public enum Mixins implements IMixins {
             .addCommonMixins(
                     "minecraft.entity.MixinEntity_MergeMobDrops",
                     "minecraft.entity.MixinEntityLivingBase_MergeMobDrops")
-            .setApplyIf(() -> SpeedupsConfig.mergeMobDrops)
+            .setApplyIf(() -> SpeedupsConfig.optimizeMobDrops)
             .setPhase(Phase.EARLY)),
     CULL_DISTANT_ITEM_FRAME_CONTENTS(new MixinBuilder("Skip rendering distant item frames and their contents")
             .addClientMixins("minecraft.render.MixinRenderItemFrame_CullDistantContents")
