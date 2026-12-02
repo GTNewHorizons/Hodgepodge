@@ -23,7 +23,7 @@ import cpw.mods.fml.relauncher.Side;
 @Mixin(value = { SimpleNetworkWrapper.class, FMLEventChannel.class }, remap = false)
 public abstract class MixinFMLChannelSends_SendFailures {
 
-    @Shadow
+    @Shadow(remap = false)
     private EnumMap<Side, FMLEmbeddedChannel> channels;
 
     @Inject(method = { "sendToAll", "sendTo", "sendToAllAround", "sendToDimension" }, at = @At("HEAD"))
