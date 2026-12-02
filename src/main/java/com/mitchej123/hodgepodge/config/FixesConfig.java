@@ -40,7 +40,7 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixBogusIntegratedServerNPEs;
 
-    @Config.Comment("FML shares one channel per mod between all players and keeps a failed send (a mod's encoder throwing, a missing target, a FakePlayer target) until the next packet any player sends on that channel, then kicks that player. Log a failed send against the send instead (throttled, without FML logging it again per handler), and drop a leftover one.")
+    @Config.Comment("Stop a failed send on an FML mod channel (e.g. to a FakePlayer) from kicking the next player to use that channel. Logs the failure once, throttled, instead.")
     @Config.DefaultBoolean(true)
     public static boolean fixFMLSharedChannelSendFailures;
 

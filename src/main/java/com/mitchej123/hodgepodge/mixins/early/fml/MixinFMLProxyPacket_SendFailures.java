@@ -14,11 +14,7 @@ import com.mitchej123.hodgepodge.mixins.hooks.FMLChannelSendHooks;
 import cpw.mods.fml.common.network.internal.FMLProxyPacket;
 import cpw.mods.fml.relauncher.Side;
 
-/**
- * {@code processPacket} runs {@code writeInbound} on the channel shared by all players, which rethrows whatever
- * exception an earlier send left there, and FML then kicks the player who sent this packet. Dropped (and logged) before
- * {@code writeInbound}, so only this packet's own failures still reach FML's handler.
- */
+/** Drops a leftover send failure before {@code writeInbound}, so only this packet's own failure kicks its sender. */
 @Mixin(FMLProxyPacket.class)
 public abstract class MixinFMLProxyPacket_SendFailures {
 

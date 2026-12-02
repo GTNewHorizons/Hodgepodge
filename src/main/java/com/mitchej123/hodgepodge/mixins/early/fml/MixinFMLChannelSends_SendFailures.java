@@ -19,10 +19,8 @@ import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 
 /**
- * Both classes send with {@code writeAndFlush(...).addListener(FIRE_EXCEPTION_ON_FAILURE)} on a channel shared by all
- * players, so a failed send would wait in the channel for the next player's packet and get that player kicked. The
- * listener is swapped for one that logs the failure against its send without passing it through the channel (where
- * FML's handlers each log it again), and the channel is checked again right after the send.
+ * Swaps each send's {@code FIRE_EXCEPTION_ON_FAILURE} listener, which leaves a failure in the shared channel for the
+ * next player's packet, for one that logs it against the send.
  */
 @Mixin(value = { SimpleNetworkWrapper.class, FMLEventChannel.class }, remap = false)
 public abstract class MixinFMLChannelSends_SendFailures {

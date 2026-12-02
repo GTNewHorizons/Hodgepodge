@@ -11,10 +11,7 @@ import com.mitchej123.hodgepodge.mixins.hooks.FMLChannelSendHooks;
 
 import cpw.mods.fml.common.network.FMLEmbeddedChannel;
 
-/**
- * {@code generatePacketFrom} runs {@code writeOutbound}, which would rethrow an earlier failed send to whoever asks for
- * a packet next (a tile entity's description packet, say). Dropped (and logged) first.
- */
+/** Drops a leftover send failure before {@code writeOutbound}, which would rethrow it to this caller. */
 @Mixin(value = FMLEmbeddedChannel.class, remap = false)
 public abstract class MixinFMLEmbeddedChannel_SendFailures {
 

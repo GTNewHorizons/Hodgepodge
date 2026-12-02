@@ -11,16 +11,9 @@ import org.apache.logging.log4j.Logger;
 import io.netty.channel.embedded.EmbeddedChannel;
 
 /**
- * Keeps a failed outbound send on one of FML's shared {@link EmbeddedChannel}s from reaching an unrelated packet.
- *
- * <p>
- * FML keeps one {@code EmbeddedChannel} per mod channel and side, shared by every player. A send that fails (a mod's
- * encoder throwing, a missing or half-built target such as a FakePlayer) is stored in the channel's
- * {@code lastException} and rethrown by the next {@code writeInbound}, {@code writeOutbound} or {@code checkException}
- * on that channel, whoever calls it. {@code FMLProxyPacket.processPacket} then kicks the player whose packet happened
- * to come next with "A fatal error has occured, this connection is terminated". {@link #drain} takes that exception out
- * through the public {@code checkException()}, so it works on every Netty 4.0.x and needs no mixin into
- * {@code io.netty} (which CoreTweaks excludes from transformers in the pack).
+ * FML shares one {@link EmbeddedChannel} per mod channel and side between all players. A failed send stays in its
+ * {@code lastException} and is rethrown at the next packet on that channel, which gets that player kicked. This takes
+ * it out through the public {@code checkException()}, as CoreTweaks keeps transformers out of {@code io.netty}.
  */
 public final class FMLSendFailures {
 
@@ -45,10 +38,7 @@ public final class FMLSendFailures {
         }
     }
 
-    /**
-     * Call right after a send on {@code channel}: a failure is logged against that send instead of being left for the
-     * next packet. Returns the failure, or null.
-     */
+    /** After a send: drains and logs its failure. Returns it, or null. */
     public static Throwable afterSend(EmbeddedChannel channel, String channelName, String target) {
         Throwable t = drain(channel);
         if (t != null) {
@@ -57,7 +47,6 @@ public final class FMLSendFailures {
         return t;
     }
 
-    /** Logs {@code t} as the failure of a send on {@code channelName} to {@code target}. */
     public static void reportSendFailure(String channelName, String target, Throwable t) {
         log(
                 Level.ERROR,
@@ -68,11 +57,7 @@ public final class FMLSendFailures {
                 target);
     }
 
-    /**
-     * Call before {@code channel} handles something new (an inbound packet, {@code generatePacketFrom}): an exception
-     * still stored there comes from an earlier send, not from what comes next, so it is logged and dropped. Returns the
-     * stale exception, or null.
-     */
+    /** Before the channel handles something new: drains and logs a leftover failure. Returns it, or null. */
     public static Throwable dropStale(EmbeddedChannel channel, String channelName, String before) {
         Throwable t = drain(channel);
         if (t != null) {
@@ -81,7 +66,6 @@ public final class FMLSendFailures {
         return t;
     }
 
-    /** Logs {@code t} as a leftover failure dropped from {@code channelName} before {@code before}. */
     public static void reportStale(String channelName, String before, Throwable t) {
         log(
                 Level.WARN,

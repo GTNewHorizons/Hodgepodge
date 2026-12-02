@@ -12,17 +12,12 @@ import io.netty.channel.ChannelFutureListener;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 
-/**
- * Called from the FML shared channel mixins ({@code FIX_FML_SHARED_CHANNEL_SEND_FAILURES}): applies
- * {@link FMLSendFailures} to FML's shared channels.
- */
+/** Hooks for the {@code FIX_FML_SHARED_CHANNEL_SEND_FAILURES} mixins. */
 public final class FMLChannelSendHooks {
 
     /**
-     * Logs a failed send (throttled) against its channel and target. FML's {@code FIRE_EXCEPTION_ON_FAILURE} instead
-     * fires it through the channel's pipeline, where the codec and every {@code SimpleChannelHandlerWrapper} log a full
-     * stack trace before it gets stored for the next packet. An {@code EmbeddedChannel} runs this right away, inside
-     * the send, so the target attributes are still those of this send.
+     * Replaces FML's {@code FIRE_EXCEPTION_ON_FAILURE}, which passes the failure through the pipeline (every handler
+     * logs it) into the channel. Runs inside the send, so the target attributes are still this send's.
      */
     private static final ChannelFutureListener REPORT_SEND_FAILURE = future -> {
         if (future.isSuccess()) {
@@ -37,21 +32,16 @@ public final class FMLChannelSendHooks {
 
     private FMLChannelSendHooks() {}
 
-    /** The listener for a {@code SimpleNetworkWrapper} or {@code FMLEventChannel} send, in place of FML's. */
     public static GenericFutureListener<? extends Future<? super Void>> sendListener(
             GenericFutureListener<? extends Future<? super Void>> listener) {
         return listener == ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE ? REPORT_SEND_FAILURE : listener;
     }
 
-    /** Before a send through {@code SimpleNetworkWrapper} or {@code FMLEventChannel}. */
     public static void beforeSend(FMLEmbeddedChannel channel) {
         dropStale(channel, "a new send");
     }
 
-    /**
-     * After a send through {@code SimpleNetworkWrapper} or {@code FMLEventChannel}: catches a failure that still
-     * reached the channel some other way than {@link #sendListener}.
-     */
+    /** Fallback for a failure that reached the channel despite {@link #sendListener}. */
     public static void afterSend(FMLEmbeddedChannel channel) {
         Throwable t = FMLSendFailures.drain(channel);
         if (t != null) {
@@ -59,7 +49,6 @@ public final class FMLChannelSendHooks {
         }
     }
 
-    /** At the start of {@code FMLProxyPacket.processPacket}, before its {@code writeInbound}. */
     public static void beforeInbound(String channelName, Side target) {
         if (channelName != null && target != null) {
             Throwable t = FMLSendFailures.drain(NetworkRegistry.INSTANCE.getChannel(channelName, target));
@@ -69,12 +58,10 @@ public final class FMLChannelSendHooks {
         }
     }
 
-    /** At the start of {@code FMLEmbeddedChannel.generatePacketFrom}, before its {@code writeOutbound}. */
     public static void beforeGenerate(FMLEmbeddedChannel channel) {
         dropStale(channel, "generatePacketFrom");
     }
 
-    /** Descriptions are only built once a failure is found, not on every clean send. */
     private static void dropStale(FMLEmbeddedChannel channel, String before) {
         Throwable t = FMLSendFailures.drain(channel);
         if (t != null) {
@@ -86,10 +73,7 @@ public final class FMLChannelSendHooks {
         return channel.attr(NetworkRegistry.FML_CHANNEL).get();
     }
 
-    /**
-     * Where the send that just ran was going, from the target attributes FML set for it. Never throws: the target may
-     * be half built (a FakePlayer without a connection or profile), and this runs inside the mod's send call.
-     */
+    /** Describes the current send's target. Never throws, even for a half-built FakePlayer. */
     static String target(FMLEmbeddedChannel channel) {
         OutboundTarget target = channel.attr(FMLOutboundHandler.FML_MESSAGETARGET).get();
         if (target == null) {

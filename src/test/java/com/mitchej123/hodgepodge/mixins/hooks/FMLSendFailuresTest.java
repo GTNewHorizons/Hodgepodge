@@ -33,10 +33,7 @@ import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
 import io.netty.handler.codec.MessageToMessageCodec;
 
-/**
- * Reproduces FML's stale exception on a real {@link EmbeddedChannel} (Netty 4.0.10, as shipped with 1.7.10) and checks
- * that {@link FMLSendFailures} keeps it away from the next inbound packet.
- */
+/** Reproduces FML's stale exception on a real Netty 4.0.10 {@link EmbeddedChannel}. */
 class FMLSendFailuresTest {
 
     /** A mod codec whose encoder fails on "bad" and whose decoder fails on "bad-in". */
@@ -150,11 +147,8 @@ class FMLSendFailuresTest {
     }
 
     /**
-     * The common trigger in GTNH issue reports (GT-New-Horizons-Modpack #12654, #20882): server-side code calling
-     * {@code SimpleNetworkWrapper.sendToServer}. That writes to the CLIENT-side shared channel with target TOSERVER,
-     * and {@code selectNetworks} throws (on a dedicated server {@code FMLServerHandler} throws "Missing").
-     * FMLCommonHandler cannot initialize in a unit test, so here it fails differently, but it reaches the shared
-     * channel the same way: a failed send promise.
+     * GT-New-Horizons-Modpack #12654, #20882: server-side code calling {@code sendToServer}. A dedicated server fails
+     * it with "Missing"; here FMLCommonHandler is uninitialized, which fails the send the same way.
      */
     @Test
     void sendToServerFromTheServerSideDoesNotFailTheNextPacket() {
@@ -184,7 +178,7 @@ class FMLSendFailuresTest {
         assertTrue(client.writeInbound(unrelated));
     }
 
-    /** The listener the send mixin puts in place of FML's: no pass through the pipeline, nothing left behind. */
+    /** The replacement listener: no pass through the pipeline, nothing left in the channel. */
     @Test
     void sendListenerReportsWithoutFiringThroughThePipeline() {
         AtomicInteger caught = new AtomicInteger();
@@ -229,9 +223,7 @@ class FMLSendFailuresTest {
     }
 
     /**
-     * GT-New-Horizons-Modpack #23193: Witchery syncs blood to the FakePlayer of an Extra Utilities spike with
-     * {@code SimpleNetworkWrapper.sendTo}. PLAYER.selectNetworks throws an NPE on its null
-     * {@code playerNetServerHandler}, and the next real player's Witchery packet got them kicked.
+     * GT-New-Horizons-Modpack #23193: Witchery {@code sendTo} an Extra Utilities spike's FakePlayer (no connection).
      */
     @Test
     void sendToAPlayerWithoutConnectionDoesNotFailTheNextPacket() {
