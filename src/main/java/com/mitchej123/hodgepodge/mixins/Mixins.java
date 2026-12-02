@@ -1322,7 +1322,7 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.witherSkeletonSpecialName)
             .setPhase(Phase.EARLY)),
     FML_QUERY_SCREEN_FPS(new MixinBuilder()
-            .addCommonMixins("minecraft.client.MixinMinecraft_FMLQueryFPS")
+            .addClientMixins("minecraft.client.MixinMinecraft_FMLQueryFPS")
             .setApplyIf(() -> FixesConfig.raiseMissingItemsFPS)
             .setPhase(Phase.EARLY)),
     FIX_BLOCK_HIT_DELAY(new MixinBuilder()
