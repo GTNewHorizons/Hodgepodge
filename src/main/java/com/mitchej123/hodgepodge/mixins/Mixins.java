@@ -478,6 +478,13 @@ public enum Mixins implements IMixins {
                     "minecraft.network.NetworkManagerAccessor")
             .setApplyIf(() -> FixesConfig.fixBogusIntegratedServerNPEs)
             .setPhase(Phase.EARLY)),
+    FIX_FML_SHARED_CHANNEL_SEND_FAILURES(new MixinBuilder("Stop a failed send on an FML mod channel from kicking the next player to use it")
+            .addCommonMixins(
+                    "fml.MixinFMLChannelSends_SendFailures",
+                    "fml.MixinFMLProxyPacket_SendFailures",
+                    "fml.MixinFMLEmbeddedChannel_SendFailures")
+            .setApplyIf(() -> FixesConfig.fixFMLSharedChannelSendFailures)
+            .setPhase(Phase.EARLY)),
     FIX_LAG_ON_INVENTORY_SYNC(new MixinBuilder("Fix inventory sync lag")
             .addCommonMixins("minecraft.inventory.MixinInventoryCrafting")
             .setApplyIf(() -> FixesConfig.fixInventorySyncLag)
