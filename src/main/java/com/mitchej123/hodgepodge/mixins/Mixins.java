@@ -1076,7 +1076,8 @@ public enum Mixins implements IMixins {
     MERGE_MOB_DROPS(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.entity.MixinEntity_MergeMobDrops",
-                    "minecraft.entity.MixinEntityLivingBase_MergeMobDrops")
+                    "minecraft.entity.MixinEntityLivingBase_MergeMobDrops",
+                    "minecraft.entity.AccessorEntity_ForgeData")
             .setApplyIf(() -> SpeedupsConfig.optimizeMobDrops)
             .setPhase(Phase.EARLY)),
     SPLIT_OVERSIZE_MOB_DROPS(new MixinBuilder()
