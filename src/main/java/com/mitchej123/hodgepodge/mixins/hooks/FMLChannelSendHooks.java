@@ -8,6 +8,9 @@ import cpw.mods.fml.common.network.FMLOutboundHandler;
 import cpw.mods.fml.common.network.FMLOutboundHandler.OutboundTarget;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.relauncher.Side;
+import io.netty.channel.ChannelFutureListener;
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.GenericFutureListener;
 
 /**
  * Called from the FML shared channel mixins ({@code FIX_FML_SHARED_CHANNEL_SEND_FAILURES}): applies
@@ -15,14 +18,40 @@ import cpw.mods.fml.relauncher.Side;
  */
 public final class FMLChannelSendHooks {
 
+    /**
+     * Logs a failed send (throttled) against its channel and target. FML's {@code FIRE_EXCEPTION_ON_FAILURE} instead
+     * fires it through the channel's pipeline, where the codec and every {@code SimpleChannelHandlerWrapper} log a full
+     * stack trace before it gets stored for the next packet. An {@code EmbeddedChannel} runs this right away, inside
+     * the send, so the target attributes are still those of this send.
+     */
+    private static final ChannelFutureListener REPORT_SEND_FAILURE = future -> {
+        if (future.isSuccess()) {
+            return;
+        }
+        if (future.channel() instanceof FMLEmbeddedChannel channel) {
+            FMLSendFailures.reportSendFailure(name(channel), target(channel), future.cause());
+        } else {
+            future.channel().pipeline().fireExceptionCaught(future.cause());
+        }
+    };
+
     private FMLChannelSendHooks() {}
+
+    /** The listener for a {@code SimpleNetworkWrapper} or {@code FMLEventChannel} send, in place of FML's. */
+    public static GenericFutureListener<? extends Future<? super Void>> sendListener(
+            GenericFutureListener<? extends Future<? super Void>> listener) {
+        return listener == ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE ? REPORT_SEND_FAILURE : listener;
+    }
 
     /** Before a send through {@code SimpleNetworkWrapper} or {@code FMLEventChannel}. */
     public static void beforeSend(FMLEmbeddedChannel channel) {
         dropStale(channel, "a new send");
     }
 
-    /** After a send through {@code SimpleNetworkWrapper} or {@code FMLEventChannel}. */
+    /**
+     * After a send through {@code SimpleNetworkWrapper} or {@code FMLEventChannel}: catches a failure that still
+     * reached the channel some other way than {@link #sendListener}.
+     */
     public static void afterSend(FMLEmbeddedChannel channel) {
         Throwable t = FMLSendFailures.drain(channel);
         if (t != null) {

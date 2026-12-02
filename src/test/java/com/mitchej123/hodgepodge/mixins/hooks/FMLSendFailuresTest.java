@@ -12,6 +12,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 
@@ -26,6 +27,7 @@ import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
@@ -180,6 +182,38 @@ class FMLSendFailuresTest {
         sendToServer.run(); // a second failure: Netty only logs "More than one exception was raised"
         assertNotNull(FMLSendFailures.dropStale(client, "testmod", "the next packet"));
         assertTrue(client.writeInbound(unrelated));
+    }
+
+    /** The listener the send mixin puts in place of FML's: no pass through the pipeline, nothing left behind. */
+    @Test
+    void sendListenerReportsWithoutFiringThroughThePipeline() {
+        AtomicInteger caught = new AtomicInteger();
+        FMLEmbeddedChannel server = new FMLEmbeddedChannel(null, "testmod", Side.SERVER, new ModCodec());
+        server.pipeline().addFirst(new ChannelInboundHandlerAdapter() {
+
+            @Override
+            public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
+                caught.incrementAndGet();
+                super.exceptionCaught(ctx, cause);
+            }
+        });
+        FMLProxyPacket packet = new FMLProxyPacket(Unpooled.buffer(), "testmod");
+
+        server.writeAndFlush(packet).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+        assertEquals(1, caught.get(), "FML's listener runs the failure through every handler");
+        FMLSendFailures.drain(server);
+
+        for (int i = 0; i < 3; i++) {
+            server.writeAndFlush(packet)
+                    .addListener(FMLChannelSendHooks.sendListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE));
+        }
+        assertEquals(1, caught.get());
+        assertNull(FMLSendFailures.drain(server));
+    }
+
+    @Test
+    void sendListenerLeavesOtherListenersAlone() {
+        assertSame(ChannelFutureListener.CLOSE, FMLChannelSendHooks.sendListener(ChannelFutureListener.CLOSE));
     }
 
     /** A clean send must not pay for describing its target. */
