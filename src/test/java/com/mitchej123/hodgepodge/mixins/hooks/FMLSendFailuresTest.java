@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import java.util.List;
 
@@ -178,6 +180,18 @@ class FMLSendFailuresTest {
         sendToServer.run(); // a second failure: Netty only logs "More than one exception was raised"
         assertNotNull(FMLSendFailures.dropStale(client, "testmod", "the next packet"));
         assertTrue(client.writeInbound(unrelated));
+    }
+
+    /** A clean send must not pay for describing its target. */
+    @Test
+    void afterSendOnACleanChannelDoesNotDescribeTheTarget() {
+        FMLEmbeddedChannel server = new FMLEmbeddedChannel(null, "testmod", Side.SERVER, new ModCodec());
+        EntityPlayerMP player = mock(EntityPlayerMP.class);
+        server.attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.PLAYER);
+        server.attr(FMLOutboundHandler.FML_MESSAGETARGETARGS).set(player);
+
+        FMLChannelSendHooks.afterSend(server);
+        verify(player, never()).getCommandSenderName();
     }
 
     /**

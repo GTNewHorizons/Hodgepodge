@@ -52,15 +52,20 @@ public final class FMLSendFailures {
     public static Throwable afterSend(EmbeddedChannel channel, String channelName, String target) {
         Throwable t = drain(channel);
         if (t != null) {
-            log(
-                    Level.ERROR,
-                    channelName,
-                    t,
-                    "A send on FML channel %s to %s failed; dropped it instead of kicking the next player to use the channel",
-                    channelName,
-                    target);
+            reportSendFailure(channelName, target, t);
         }
         return t;
+    }
+
+    /** Logs {@code t} as the failure of a send on {@code channelName} to {@code target}. */
+    public static void reportSendFailure(String channelName, String target, Throwable t) {
+        log(
+                Level.ERROR,
+                channelName,
+                t,
+                "A send on FML channel %s to %s failed; dropped it instead of kicking the next player to use the channel",
+                channelName,
+                target);
     }
 
     /**
@@ -71,15 +76,20 @@ public final class FMLSendFailures {
     public static Throwable dropStale(EmbeddedChannel channel, String channelName, String before) {
         Throwable t = drain(channel);
         if (t != null) {
-            log(
-                    Level.WARN,
-                    channelName,
-                    t,
-                    "FML channel %s still held an exception from an earlier failed send; dropped it before %s",
-                    channelName,
-                    before);
+            reportStale(channelName, before, t);
         }
         return t;
+    }
+
+    /** Logs {@code t} as a leftover failure dropped from {@code channelName} before {@code before}. */
+    public static void reportStale(String channelName, String before, Throwable t) {
+        log(
+                Level.WARN,
+                channelName,
+                t,
+                "FML channel %s still held an exception from an earlier failed send; dropped it before %s",
+                channelName,
+                before);
     }
 
     private static void log(Level level, String channelName, Throwable t, String message, Object... args) {

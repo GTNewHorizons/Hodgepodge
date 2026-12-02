@@ -19,31 +19,38 @@ public final class FMLChannelSendHooks {
 
     /** Before a send through {@code SimpleNetworkWrapper} or {@code FMLEventChannel}. */
     public static void beforeSend(FMLEmbeddedChannel channel) {
-        if (channel != null) {
-            FMLSendFailures.dropStale(channel, name(channel), "a new send");
-        }
+        dropStale(channel, "a new send");
     }
 
     /** After a send through {@code SimpleNetworkWrapper} or {@code FMLEventChannel}. */
     public static void afterSend(FMLEmbeddedChannel channel) {
-        if (channel != null) {
-            FMLSendFailures.afterSend(channel, name(channel), target(channel));
+        Throwable t = FMLSendFailures.drain(channel);
+        if (t != null) {
+            FMLSendFailures.reportSendFailure(name(channel), target(channel), t);
         }
     }
 
     /** At the start of {@code FMLProxyPacket.processPacket}, before its {@code writeInbound}. */
     public static void beforeInbound(String channelName, Side target) {
         if (channelName != null && target != null) {
-            FMLSendFailures.dropStale(
-                    NetworkRegistry.INSTANCE.getChannel(channelName, target),
-                    channelName,
-                    "the next packet");
+            Throwable t = FMLSendFailures.drain(NetworkRegistry.INSTANCE.getChannel(channelName, target));
+            if (t != null) {
+                FMLSendFailures.reportStale(channelName, "the next packet", t);
+            }
         }
     }
 
     /** At the start of {@code FMLEmbeddedChannel.generatePacketFrom}, before its {@code writeOutbound}. */
     public static void beforeGenerate(FMLEmbeddedChannel channel) {
-        FMLSendFailures.dropStale(channel, name(channel), "generatePacketFrom");
+        dropStale(channel, "generatePacketFrom");
+    }
+
+    /** Descriptions are only built once a failure is found, not on every clean send. */
+    private static void dropStale(FMLEmbeddedChannel channel, String before) {
+        Throwable t = FMLSendFailures.drain(channel);
+        if (t != null) {
+            FMLSendFailures.reportStale(name(channel), before, t);
+        }
     }
 
     private static String name(FMLEmbeddedChannel channel) {
