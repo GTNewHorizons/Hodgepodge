@@ -77,9 +77,12 @@ public final class FMLSendFailures {
     }
 
     private static void log(Level level, String channelName, Throwable t, String message, Object... args) {
+        if (!LOG.isEnabled(level)) {
+            return;
+        }
         Throttle throttle = THROTTLES.computeIfAbsent(String.valueOf(channelName), k -> new Throttle());
         int suppressed = throttle.tryLog(System.nanoTime());
-        if (suppressed < 0 || !LOG.isEnabled(level)) {
+        if (suppressed < 0) {
             return;
         }
         String text = String.format(message, args);
