@@ -1585,6 +1585,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.world.chunk.MixinChunkProviderServer_DisableModGeneration")
             .setApplyIf(() -> TweaksConfig.disableModdedChunkPopulation)
             .setPhase(Phase.EARLY)),
+    DISABLE_EXTREME_HILLS_EMERALD_ORE(new MixinBuilder("Disable emerald ore generation in Extreme Hills")
+            .addCommonMixins("minecraft.world.MixinBiomeGenHills_DisableEmeraldOre")
+            .setApplyIf(() -> TweaksConfig.disableExtremeHillsEmeraldOre)
+            .setPhase(Phase.EARLY)),
 
     // Railcraft Anchors
     WAKE_ANCHORS_ON_LOGIN(new MixinBuilder("Wake passive anchors on login")
