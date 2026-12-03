@@ -1080,6 +1080,17 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> SpeedupsConfig.fastItemEntityPhysics)
             .addExcludedMod(TargetedMod.FALSETWEAKS)
             .setPhase(Phase.EARLY)),
+    MERGE_MOB_DROPS(new MixinBuilder()
+            .addCommonMixins(
+                    "minecraft.entity.MixinEntity_MergeMobDrops",
+                    "minecraft.entity.MixinEntityLivingBase_MergeMobDrops",
+                    "minecraft.entity.AccessorEntity_ForgeData")
+            .setApplyIf(() -> SpeedupsConfig.optimizeMobDrops)
+            .setPhase(Phase.EARLY)),
+    SPLIT_OVERSIZE_MOB_DROPS(new MixinBuilder()
+            .addCommonMixins("minecraft.entity.MixinEntity_SplitOversizedDrops")
+            .setApplyIf(() -> FixesConfig.splitOversizeMobDrops)
+            .setPhase(Phase.EARLY)),
     CULL_DISTANT_ITEM_FRAME_CONTENTS(new MixinBuilder("Skip rendering distant item frames and their contents")
             .addClientMixins("minecraft.render.MixinRenderItemFrame_CullDistantContents")
             .setApplyIf(() -> SpeedupsConfig.cullDistantItemFrameContents)
@@ -1318,7 +1329,7 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.witherSkeletonSpecialName)
             .setPhase(Phase.EARLY)),
     FML_QUERY_SCREEN_FPS(new MixinBuilder()
-            .addCommonMixins("minecraft.client.MixinMinecraft_FMLQueryFPS")
+            .addClientMixins("minecraft.client.MixinMinecraft_FMLQueryFPS")
             .setApplyIf(() -> FixesConfig.raiseMissingItemsFPS)
             .setPhase(Phase.EARLY)),
     FIX_BLOCK_HIT_DELAY(new MixinBuilder()
@@ -1580,6 +1591,10 @@ public enum Mixins implements IMixins {
     DISABLE_MODDED_CHUNK_POPULATION(new MixinBuilder("Disable all other mod chunk population (e.g. Natura clouds")
             .addCommonMixins("minecraft.world.chunk.MixinChunkProviderServer_DisableModGeneration")
             .setApplyIf(() -> TweaksConfig.disableModdedChunkPopulation)
+            .setPhase(Phase.EARLY)),
+    DISABLE_EXTREME_HILLS_EMERALD_ORE(new MixinBuilder("Disable emerald ore generation in Extreme Hills")
+            .addCommonMixins("minecraft.world.MixinBiomeGenHills_DisableEmeraldOre")
+            .setApplyIf(() -> TweaksConfig.disableExtremeHillsEmeraldOre)
             .setPhase(Phase.EARLY)),
 
     // Railcraft Anchors
