@@ -627,6 +627,11 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean fixHotbarSelectionHeight;
+
+    @Config.Comment("Split mob drops larger than the item's max stack size into multiple valid sized stacks")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean splitOversizeMobDrops;
     /* ====== Minecraft fixes end ===== */
 
     // bukkit fixes
