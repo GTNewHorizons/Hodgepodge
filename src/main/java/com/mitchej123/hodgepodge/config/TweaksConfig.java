@@ -522,6 +522,10 @@ public class TweaksConfig {
     @Config.DefaultBoolean(false)
     public static boolean disableModdedChunkPopulation;
 
+    @Config.Comment("Disable emerald ore generation in Extreme Hills biomes")
+    @Config.DefaultBoolean(false)
+    public static boolean disableExtremeHillsEmeraldOre;
+
     @Config.Comment("Avoids droping items on container close, and instead places them in the player inventory. (Inspired from EFR)")
     @Config.DefaultBoolean(true)
     public static boolean avoidDroppingItemsWhenClosing;
