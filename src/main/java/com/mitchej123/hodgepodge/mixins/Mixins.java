@@ -850,6 +850,10 @@ public enum Mixins implements IMixins {
                     "minecraft.storage.MixinAnvilChunkLoader_FastChunkWrite")
             .setApplyIf(() -> SpeedupsConfig.speedupChunkCompression)
             .setPhase(Phase.EARLY)),
+    POOL_COMPRESSED_STREAM_TOOLS_GZIP(new MixinBuilder("Pool Deflater instances in CompressedStreamTools")
+            .addCommonMixins("minecraft.nbt.MixinCompressedStreamTools")
+            .setApplyIf(() -> SpeedupsConfig.poolZlibInstances)
+            .setPhase(Phase.EARLY)),
     AUTOSAVE_INTERVAL(new MixinBuilder("Sets the auto save interval in ticks")
             .addCommonMixins("minecraft.server.MixinMinecraftServer_AutoSaveInterval")
             .setApplyIf(() -> TweaksConfig.autoSaveInterval != 900)
