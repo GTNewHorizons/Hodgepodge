@@ -7,7 +7,10 @@ public interface InventoryCraftingExt {
     /** Last matched recipe if the grid layout is unchanged since it matched, else null. */
     IRecipe hodgepodge$getCachedRecipe();
 
-    void hodgepodge$setCachedRecipe(IRecipe recipe);
+    /** Recipe list index of the cached recipe. */
+    int hodgepodge$getCachedRecipeIndex();
+
+    void hodgepodge$setCachedRecipe(IRecipe recipe, int index);
 
     /** Defers onCraftMatrixChanged until the matching end call. */
     void hodgepodge$beginBatch();

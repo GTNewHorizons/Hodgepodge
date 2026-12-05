@@ -24,6 +24,8 @@ public abstract class MixinInventoryCrafting_RecipeCache implements IInventory, 
 
     @Unique
     private IRecipe hodgepodge$lastRecipe;
+    @Unique
+    private int hodgepodge$lastRecipeIndex;
     // Grid snapshot at last match, arrays reused across matches
     @Unique
     private Item[] hodgepodge$lastItems;
@@ -58,7 +60,12 @@ public abstract class MixinInventoryCrafting_RecipeCache implements IInventory, 
     }
 
     @Override
-    public void hodgepodge$setCachedRecipe(IRecipe recipe) {
+    public int hodgepodge$getCachedRecipeIndex() {
+        return hodgepodge$lastRecipeIndex;
+    }
+
+    @Override
+    public void hodgepodge$setCachedRecipe(IRecipe recipe, int index) {
         final int size = getSizeInventory();
         if (hodgepodge$lastItems == null || hodgepodge$lastItems.length != size) {
             hodgepodge$lastItems = new Item[size];
@@ -81,6 +88,7 @@ public abstract class MixinInventoryCrafting_RecipeCache implements IInventory, 
             else if (!tag.equals(lastTag)) hodgepodge$lastTags[i] = (NBTTagCompound) tag.copy();
         }
         hodgepodge$lastRecipe = recipe;
+        hodgepodge$lastRecipeIndex = index;
     }
 
     @Override
