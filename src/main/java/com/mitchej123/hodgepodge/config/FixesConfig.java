@@ -12,6 +12,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixChunkSaveQueueRace;
 
+    @Config.Comment("Prevent a chunk from being loaded from disk (outdated, or regenerated if never saved) while its newer save is being written")
+    @Config.DefaultBoolean(true)
+    public static boolean fixChunkLoadDuringSave;
+
     @Config.Comment("Fix Vanilla IOOBE when rendering chunks at a distance larger than 16")
     @Config.DefaultBoolean(true)
     public static boolean fixVanillaIOOBERenderDistance;
@@ -28,9 +32,17 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean enlargePotionArray;
 
+    @Config.Comment("Fix sleeping in beds at Y >= 128 moving players into the void on multiplayer")
+    @Config.DefaultBoolean(true)
+    public static boolean fixBedHeightOverflow;
+
     @Config.Comment("Fix bogus FMLProxyPacket NPEs on integrated server crashes.")
     @Config.DefaultBoolean(true)
     public static boolean fixBogusIntegratedServerNPEs;
+
+    @Config.Comment("Stop a failed send on an FML mod channel (e.g. to a FakePlayer) from kicking the next player to use that channel. Logs the failure once, throttled, instead.")
+    @Config.DefaultBoolean(true)
+    public static boolean fixFMLSharedChannelSendFailures;
 
     @Config.Comment("Patch Forge's @Optional.Interface processor to also strip Signature attribute entries (fixes TypeNotPresentException from Class.getGenericInterfaces when an optional interface's mod is missing)")
     @Config.DefaultBoolean(true)
@@ -68,6 +80,14 @@ public class FixesConfig {
     @Config.Comment("Fix losing attributes on dimension change")
     @Config.DefaultBoolean(true)
     public static boolean fixDimensionChangeAttributes;
+
+    @Config.Comment("Fix a stale player copy left behind when entering the End, which can make the player fall through an empty world after leaving it")
+    @Config.DefaultBoolean(true)
+    public static boolean fixEndGhostPlayer;
+
+    @Config.Comment("Use current player positions for entity tracking range checks so teleported players become visible")
+    @Config.DefaultBoolean(true)
+    public static boolean fixPlayerTrackingAfterTeleport;
 
     @Config.Comment("Fix duplicate sounds from playing when closing a gui.")
     @Config.DefaultBoolean(true)
@@ -140,10 +160,6 @@ public class FixesConfig {
     @Config.Comment("Fix arm not swinging when having too much haste")
     @Config.DefaultBoolean(true)
     public static boolean fixHasteArmSwing;
-
-    @Config.Comment("Fix vanilla Hopper hit box")
-    @Config.DefaultBoolean(true)
-    public static boolean fixHopperHitBox;
 
     @Config.Comment("Fix Drawer + Hopper voiding items")
     @Config.DefaultBoolean(true)
@@ -230,9 +246,26 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixCreativeTabAlphaTest;
 
+    @Config.Comment("Fix XP and jump bar transparent pixels turning black when alpha test is left disabled by item rendering (Forge GL state bug)")
+    @Config.DefaultBoolean(true)
+    public static boolean fixXpBarAlphaTest;
+
     @Config.Comment("Fix potions >= 128")
     @Config.DefaultBoolean(true)
     public static boolean fixPotionLimit;
+
+    @Config.Comment({
+            "Show potion durations longer than 27 minutes correctly instead of freezing at 27:18 or showing **:**.",
+            "The vanilla effect packet truncates the duration to a short, so the real value is sent in a separate Hodgepodge packet.",
+            "Requires the mod on both sides; vanilla clients keep the vanilla behaviour." })
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixLongPotionDuration;
+
+    @Config.Comment("Display timers longer than an hour as h:mm:ss instead of vanilla's unbounded mm:ss")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixLongTimerFormat;
 
     @Config.Comment("Fix game window becoming not resizable after toggling fullscrean in any way")
     @Config.DefaultBoolean(true)
@@ -329,10 +362,6 @@ public class FixesConfig {
     @Config.Comment("Adds the thrower tag to all dropped EntityItems")
     @Config.DefaultBoolean(true)
     public static boolean addThrowerTagToDroppedItems;
-
-    @Config.Comment("Synchonize from server to client the thrower and pickup delay of an item entity")
-    @Config.DefaultBoolean(true)
-    public static boolean syncItemThrower;
 
     @Config.Comment("Triggers all conflicting key bindings on key press instead of a random one")
     @Config.DefaultBoolean(true)
@@ -441,6 +470,11 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixFenceRightClick;
 
+    @Config.Comment("Fix arrow forgetting its owner upon owner reloading (MC-59626) to allow enchantments and HEE charms to work")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixArrowOwner;
+
     @Config.Comment("Use correct egg particles instead of snowball ones (MC-7807)")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
@@ -523,6 +557,11 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixSaveFileWrittenToExistingDirectory;
 
+    @Config.Comment("Fix a crash in the Superflat world customization screen when a layer's block has no registered ItemBlock")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixFlatWorldLayerMissingItemBlockCrash;
+
     @Config.Comment("Fix a crash caused when a mod tries to send a chat message to a FakePlayer")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
@@ -587,6 +626,16 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean furnaceSaveItemBurnTimeToNBT;
+
+    @Config.Comment("Draw the full hotbar selection frame, which vanilla cuts 2 pixels short. Also applies to Witchery's vampire power bar.")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixHotbarSelectionHeight;
+
+    @Config.Comment("Split mob drops larger than the item's max stack size into multiple valid sized stacks")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean splitOversizeMobDrops;
     /* ====== Minecraft fixes end ===== */
 
     // bukkit fixes
@@ -633,10 +682,10 @@ public class FixesConfig {
     public static boolean fixBibliocraftArmorStandBreak;
 
     @Config.Comment("""
-            Mark the Bibliocraft Armor Stand to save when its inventory is modified without going through its GUI (hoppers or shift-right-clicking),
-            preventing the items on the armor stand from rolling back on save (and potentially duplicating / voiding.)""")
+            Mark Bibliocraft inventories (armor stands, shelves, tables, bookcases, racks, ...) to save when their contents are changed without going through their GUI
+            (e.g. right-clicking an item onto them, hoppers or shift-right-clicking), preventing the items from rolling back on save (and potentially duplicating / voiding).""")
     @Config.DefaultBoolean(true)
-    public static boolean bibliocraftArmorStandMarkDirty;
+    public static boolean bibliocraftInventoriesMarkDirty;
 
     @Config.Comment("Fix Bibliocraft path sanitization")
     @Config.DefaultBoolean(true)
@@ -650,13 +699,28 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixBibliocraftPaintingUtilPath;
 
+    @Config.Comment("Prevent Bibliocraft from crashing the game when it encounters an item with invalid metadata.")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean bibliocraftNoCrashOnInvalidMeta;
+
     // Bibliowoods Forestry
 
     @Config.Comment("Fix Bibliowoods Forestry recipes")
     @Config.DefaultBoolean(true)
     public static boolean fixBibliowoodsForestryRecipes;
 
+    @Config.Comment("Prevent Bibliowoods from crashing the game when it encounters an item with invalid metadata.")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean bibliowoodsNoCrashOnInvalidMeta;
+
     // Biomes O' Plenty
+
+    @Config.Comment("Make Biomes O' Plenty emerald generation respect its OreGeneration config")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixBOPEmeraldGeneration;
 
     @Config.Comment("Removes duplicate Fermenter and Squeezer recipes and flower registration")
     @Config.DefaultBoolean(true)
@@ -781,6 +845,10 @@ public class FixesConfig {
     @Config.Comment("Prevent Extra Utilities Ender Collector from inserting into auto-dropping Blocks that create a crash-loop")
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesEnderCollectorCrash;
+
+    @Config.Comment("Fix Division Sigil not activating with enchantment tables and beacons from other mods")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesDivisionSigilActivation;
 
     // Galacticraft
 

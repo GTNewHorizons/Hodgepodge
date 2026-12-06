@@ -130,6 +130,10 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean improvedRedstoneWireHitbox;
 
+    @Config.Comment("Give blocks like stairs, fences, walls and anvils shaped selection outlines and hit areas.")
+    @Config.DefaultBoolean(true)
+    public static boolean shapedBlockOutlines;
+
     @Config.Comment("Allow players on your server to use fast block placement")
     @Config.DefaultBoolean(true)
     public static boolean fastBlockPlacingServerSide;
@@ -192,6 +196,10 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean texturedScrollbar;
 
+    @Config.Comment("Draw the anvil enchantment cost text with a normal shadow on a translucent box and add the Inventory label, like modern vanilla")
+    @Config.DefaultBoolean(true)
+    public static boolean modernAnvilLabels;
+
     @Config.Comment("Sets the interval for auto saves in ticks (20 ticks = 1 second)")
     @Config.RangeInt(min = 1)
     @Config.DefaultInt(900)
@@ -229,6 +237,11 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean betterModList;
 
+    @Config.Comment("Handle mouse input of scrolling lists (GuiSlot, GuiScrollingList) in mouse events instead of drawScreen, and keep the scroll bar drag anchored to the pressed point")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixScrollingLists;
+
     @Config.Comment({ "Controls the default sorting on the mod list GUI.", "0 - Default sort (load order)",
             "1 - A to Z sort", "2 - Z to A sort" })
     @Config.RangeInt(min = 0, max = 2)
@@ -259,6 +272,11 @@ public class TweaksConfig {
     @Config.DefaultInt(40)
     public static int anvilMaxLevel = 40;
 
+    @Config.Comment("Disable collisions for all EntityFX particles for performance")
+    @Config.DefaultBoolean(false)
+    @Config.RequiresMcRestart
+    public static boolean disableParticleCollisions;
+
     @Config.Comment("Removes the color codes from the chat logs")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
@@ -273,6 +291,11 @@ public class TweaksConfig {
     @Config.DefaultBoolean(false)
     @Config.RequiresMcRestart
     public static boolean f1ShowHand;
+
+    @Config.Comment("Always drop a single xp orb instead of subdividing into multiple, to reduce entity count and lag. Values above 32767 are still split")
+    @Config.DefaultBoolean(false)
+    @Config.RequiresMcRestart
+    public static boolean dropSingleXpOrb;
 
     // NBT String Pooling
 
@@ -480,6 +503,16 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean changeCacheFileExtension;
 
+    // ZTones
+
+    @Config.Comment("Disable Z-Tones scroll swapping, along with its keybind and tooltip")
+    @Config.DefaultBoolean(false)
+    public static boolean ztonesDisableScrollSwap;
+
+    @Config.Comment("Z-Tones scroll swapping uses a rebindable key instead of Alt/Ctrl and no longer blocks clicks. Only applies if ztonesDisableScrollSwap is false")
+    @Config.DefaultBoolean(true)
+    public static boolean ztonesCycleKeybind;
+
     // Chunk generation and population config
 
     @Config.Comment("Disable terrain generation for new generated chunks (all blocks become air, biomes remain)")
@@ -493,6 +526,10 @@ public class TweaksConfig {
     @Config.Comment("Disable all extra mod chunk population for new generated chunks (e.g. Natura's clouds)")
     @Config.DefaultBoolean(false)
     public static boolean disableModdedChunkPopulation;
+
+    @Config.Comment("Disable emerald ore generation in Extreme Hills biomes")
+    @Config.DefaultBoolean(false)
+    public static boolean disableExtremeHillsEmeraldOre;
 
     @Config.Comment("Avoids droping items on container close, and instead places them in the player inventory. (Inspired from EFR)")
     @Config.DefaultBoolean(true)

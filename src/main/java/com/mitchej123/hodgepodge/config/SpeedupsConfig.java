@@ -15,6 +15,20 @@ public class SpeedupsConfig {
     @Config.RequiresMcRestart
     public static boolean fastItemEntityPhysics;
 
+    @Config.Comment("Merge stacks dropped when killing mobs before they are spawned to reduce lag with high level looting")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean optimizeMobDrops;
+
+    @Config.Comment("Drop mob loot as Avaritia clusters above a certain threshold to reduce lag, [Requires optimizeMobDrops]")
+    @Config.DefaultBoolean(true)
+    public static boolean mobsDropClusters;
+
+    @Config.Comment("Threshold used to drop mob loot as Avaritia clusters, in stacks, [Requires optimizeMobDrops]")
+    @Config.DefaultInt(64)
+    @Config.RangeInt(min = 1)
+    public static int mobsDropClustersThreshold;
+
     @Config.Comment("Skip rendering item frame contents farther than 64 blocks and entire frames farther than 96 blocks")
     @Config.DefaultBoolean(true)
     public static boolean cullDistantItemFrameContents;
@@ -250,6 +264,13 @@ public class SpeedupsConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean optimizeResourcePackPath;
+
+    @Config.Comment({
+            "Keep the sound engine across the resource reload at the end of mod loading instead of restarting it.",
+            "Only when no sound has been created yet and the sound config is unchanged. Later reloads are unaffected." })
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean keepSoundEngineAtBoot;
     // endregion
 
     // Biomes O' Plenty
