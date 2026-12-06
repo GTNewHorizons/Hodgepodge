@@ -11,7 +11,7 @@ import com.mitchej123.hodgepodge.util.ChatLimits;
 @Mixin(GuiChat.class)
 public class MixinGuiChat_LongerMessages {
 
-    @ModifyConstant(method = "initGui", constant = @Constant(intValue = ChatLimits.VANILLA_SENT_MESSAGE))
+    @ModifyConstant(method = "initGui", constant = @Constant(intValue = 100))
     public int hodgepodge$LongerMessages(int constant) {
         return ChatLimits.sentMessageLength(constant);
     }

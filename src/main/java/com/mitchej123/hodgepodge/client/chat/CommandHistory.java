@@ -16,19 +16,25 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraftforge.event.world.WorldEvent;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.LineIterator;
 import org.apache.commons.io.input.BoundedInputStream;
 
+import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.mitchej123.hodgepodge.Common;
 import com.mitchej123.hodgepodge.config.TweaksConfig;
 import com.mitchej123.hodgepodge.util.ChatLimits;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.relauncher.Side;
+
 /**
  * Keeps the history of sent chat and command for each local world and server.
  */
+@EventBusSubscriber(side = Side.CLIENT)
 public final class CommandHistory {
 
     private static final String HISTORY_DIRECTORY = "command_history";
@@ -41,18 +47,33 @@ public final class CommandHistory {
     private CommandHistory() {}
 
     /**
+     * Enables the history persistence only when its tweak is on.
+     */
+    @EventBusSubscriber.Condition
+    public static boolean isEnabled() {
+        return TweaksConfig.persistCommandHistory;
+    }
+
+    /**
      * Restores the history when player joins a world (local or server).
      */
-    public static void onWorldJoin(Minecraft minecraft) {
+    @SubscribeEvent
+    public static void onWorldLoad(WorldEvent.Load event) {
+        if (!event.world.isRemote) return;
+        final Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft.theWorld != null) return;
         final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
         sentMessages.clear();
         findHistoryFile(minecraft).ifPresent((File file) -> sentMessages.addAll(load(file)));
     }
 
     /**
-     * Persists the history on world leave.
+     * Persists the history on world unload.
      */
-    public static void onWorldLeave(Minecraft minecraft) {
+    @SubscribeEvent
+    public static void onWorldUnload(WorldEvent.Unload event) {
+        if (!event.world.isRemote) return;
+        final Minecraft minecraft = Minecraft.getMinecraft();
         final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
         final int first = Math.max(0, sentMessages.size() - TweaksConfig.commandHistoryLength);
         final List<String> kept = sentMessages.subList(first, sentMessages.size());
@@ -83,9 +104,7 @@ public final class CommandHistory {
     }
 
     private static List<String> load(File historyFile) {
-        if (!historyFile.isFile()) {
-            return Collections.emptyList();
-        }
+        if (!historyFile.isFile()) return Collections.emptyList();
         final int maxMessageLength = ChatLimits.sentMessageLength();
         final long maxLineBytes = (long) maxMessageLength * (long) MAX_UTF8_BYTES_PER_CHAR
                 + (long) MAX_LINE_SEPARATOR_BYTES;
