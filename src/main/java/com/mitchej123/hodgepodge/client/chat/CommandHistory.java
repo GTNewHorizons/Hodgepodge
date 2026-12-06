@@ -100,7 +100,7 @@ public final class CommandHistory {
         final IntegratedServer integratedServer = minecraft.getIntegratedServer();
         if (integratedServer != null) return Optional.of(localHistoryFile(minecraft, integratedServer.getFolderName()));
         final ServerData serverData = minecraft.func_147104_D();
-        if (serverData != null) return Optional.of(serverHistoryFile(minecraft, serverData.serverIP));
+        if (serverData != null) return Optional.of(serverHistoryFile(minecraft, serverData.serverName));
         return Optional.empty();
     }
 
