@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 public class MixinEntityPlayer_CapeResetDistance {
 
     @ModifyConstant(method = "onUpdate", constant = @Constant(doubleValue = 10.0D))
-    private double hodgepodge$capeResetDistance(double distance) {
+    private double capeResetDistance(double distance) {
         return 64.0D;
     }
 }

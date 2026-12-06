@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.injection.Slice;
 public class MixinRenderPlayer_CapeSwing {
 
     @Unique
-    private static final float MAX_CAPE_ANGLE = 75.0F;
+    private static final float HP$MAX_CAPE_ANGLE = 90.0F;
 
     @Unique
-    private static final float MAX_CAPE_TURN = 10.0F;
+    private static final float HP$MAX_CAPE_TURN = 10.0F;
 
     @ModifyArg(
             method = "renderEquippedItems(Lnet/minecraft/client/entity/AbstractClientPlayer;F)V",
@@ -26,8 +26,8 @@ public class MixinRenderPlayer_CapeSwing {
                             target = "Lnet/minecraft/client/entity/AbstractClientPlayer;getLocationCape()Lnet/minecraft/util/ResourceLocation;"),
                     to = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/ModelBiped;renderCloak(F)V")),
             index = 0)
-    private float hodgepodge$limitCapeAngle(float angle) {
-        return Math.min(angle, MAX_CAPE_ANGLE);
+    private float limitCapeAngle(float angle) {
+        return Math.min(angle, HP$MAX_CAPE_ANGLE);
     }
 
     @ModifyArg(
@@ -39,8 +39,8 @@ public class MixinRenderPlayer_CapeSwing {
                             target = "Lnet/minecraft/client/entity/AbstractClientPlayer;getLocationCape()Lnet/minecraft/util/ResourceLocation;"),
                     to = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/ModelBiped;renderCloak(F)V")),
             index = 0)
-    private float hodgepodge$limitCapeRoll(float angle) {
-        return Math.max(-MAX_CAPE_TURN, Math.min(angle, MAX_CAPE_TURN));
+    private float limitCapeRoll(float angle) {
+        return Math.max(-HP$MAX_CAPE_TURN, Math.min(angle, HP$MAX_CAPE_TURN));
     }
 
     @ModifyArg(
@@ -52,7 +52,7 @@ public class MixinRenderPlayer_CapeSwing {
                             target = "Lnet/minecraft/client/entity/AbstractClientPlayer;getLocationCape()Lnet/minecraft/util/ResourceLocation;"),
                     to = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/ModelBiped;renderCloak(F)V")),
             index = 0)
-    private float hodgepodge$limitCapeYaw(float angle) {
-        return Math.max(-MAX_CAPE_TURN, Math.min(angle, MAX_CAPE_TURN));
+    private float limitCapeYaw(float angle) {
+        return Math.max(-HP$MAX_CAPE_TURN, Math.min(angle, HP$MAX_CAPE_TURN));
     }
 }
