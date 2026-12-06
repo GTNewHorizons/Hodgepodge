@@ -25,6 +25,7 @@ Hodgepodge is LGPL-3.
 - Repeated identical consecutive chat messages are condensed into a single line and repetition count.
 - Chat history buffer is increased. (default 8191, vanilla 100)
 - Chat messages can be a maximum of 256 characters instead of 100.
+- Sent messages and commands are persisted for each world sessions.
 
 ### Base Minecraft
 

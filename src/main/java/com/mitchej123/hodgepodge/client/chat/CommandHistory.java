@@ -1,0 +1,118 @@
+package com.mitchej123.hodgepodge.client.chat;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.server.integrated.IntegratedServer;
+
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.io.LineIterator;
+import org.apache.commons.io.input.BoundedInputStream;
+
+import com.mitchej123.hodgepodge.Common;
+import com.mitchej123.hodgepodge.config.TweaksConfig;
+import com.mitchej123.hodgepodge.util.ChatLimits;
+
+/**
+ * Keeps the history of sent chat and command for each local world and server.
+ */
+public final class CommandHistory {
+
+    private static final String HISTORY_DIRECTORY = "command_history";
+    private static final String LOCAL_DIRECTORY = "local";
+    private static final String SERVER_DIRECTORY = "server";
+    private static final String HISTORY_FILE_EXTENSION = ".txt";
+    private static final int MAX_UTF8_BYTES_PER_CHAR = 3;
+    private static final int MAX_LINE_SEPARATOR_BYTES = 2;
+    private static final int MAX_LINE_BYTES = ChatLimits.LONGER_SENT_MESSAGE * MAX_UTF8_BYTES_PER_CHAR
+            + MAX_LINE_SEPARATOR_BYTES;
+
+    private CommandHistory() {}
+
+    /**
+     * Restores the history when player joins a world (local or server).
+     */
+    public static void onWorldJoin(Minecraft minecraft) {
+        final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
+        sentMessages.clear();
+        findHistoryFile(minecraft).ifPresent((File file) -> sentMessages.addAll(load(file)));
+    }
+
+    /**
+     * Persists the history on world leave.
+     */
+    public static void onWorldLeave(Minecraft minecraft) {
+        final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
+        final int first = Math.max(0, sentMessages.size() - TweaksConfig.commandHistoryLength);
+        final List<String> kept = sentMessages.subList(first, sentMessages.size());
+        findHistoryFile(minecraft).ifPresent((File file) -> save(file, kept));
+    }
+
+    private static Optional<File> findHistoryFile(Minecraft minecraft) {
+        final IntegratedServer integratedServer = minecraft.getIntegratedServer();
+        if (integratedServer != null) {
+            final String fileName = integratedServer.getFolderName() + HISTORY_FILE_EXTENSION;
+            return Optional.of(FileUtils.getFile(minecraft.mcDataDir, HISTORY_DIRECTORY, LOCAL_DIRECTORY, fileName));
+        }
+        final ServerData serverData = minecraft.func_147104_D();
+        if (serverData != null) {
+            final String fileName = encodeFileName(serverData.serverIP) + HISTORY_FILE_EXTENSION;
+            return Optional.of(FileUtils.getFile(minecraft.mcDataDir, HISTORY_DIRECTORY, SERVER_DIRECTORY, fileName));
+        }
+        return Optional.empty();
+    }
+
+    @SuppressWarnings("BlockingMethodInNonBlockingContext")
+    private static String encodeFileName(String serverAddress) {
+        try {
+            return URLEncoder.encode(serverAddress, StandardCharsets.UTF_8.name());
+        } catch (UnsupportedEncodingException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static List<String> load(File historyFile) {
+        if (!historyFile.isFile()) {
+            return Collections.emptyList();
+        }
+        final long maxBytes = (long) TweaksConfig.commandHistoryLength * (long) MAX_LINE_BYTES;
+        try (InputStream input = new BoundedInputStream(FileUtils.openInputStream(historyFile), maxBytes)) {
+            final Deque<String> lastLines = new ArrayDeque<>(TweaksConfig.commandHistoryLength);
+            final LineIterator lines = IOUtils.lineIterator(input, StandardCharsets.UTF_8);
+            while (lines.hasNext()) {
+                final String line = lines.nextLine();
+                if (line.length() <= ChatLimits.LONGER_SENT_MESSAGE) {
+                    if (lastLines.size() == TweaksConfig.commandHistoryLength) {
+                        lastLines.removeFirst();
+                    }
+                    lastLines.addLast(line);
+                }
+            }
+            return new ArrayList<>(lastLines);
+        } catch (IOException | IllegalStateException e) {
+            Common.log.warn("Could not load the command history file {}", historyFile, e);
+            return Collections.emptyList();
+        }
+    }
+
+    private static void save(File historyFile, List<String> commandList) {
+        try {
+            FileUtils.writeLines(historyFile, StandardCharsets.UTF_8.name(), commandList);
+        } catch (IOException e) {
+            Common.log.warn("Could not save the command history file {}", historyFile, e);
+        }
+    }
+}
