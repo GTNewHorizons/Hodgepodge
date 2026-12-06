@@ -6,14 +6,15 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
-import com.mitchej123.hodgepodge.config.TweaksConfig;
 import com.mitchej123.hodgepodge.util.ChatLimits;
 
 @Mixin(C01PacketChatMessage.class)
 public class MixinC01PacketChatMessage_LongerMessages {
 
-    @ModifyConstant(method = { "<init>(Ljava/lang/String;)V", "readPacketData" }, constant = @Constant(intValue = 100))
+    @ModifyConstant(
+            method = { "<init>(Ljava/lang/String;)V", "readPacketData" },
+            constant = @Constant(intValue = ChatLimits.VANILLA_SENT_MESSAGE))
     public int hodgepodge$longerMessages(int constant) {
-        return TweaksConfig.longerSentMessages ? ChatLimits.LONGER_SENT_MESSAGE : constant;
+        return ChatLimits.sentMessageLength(constant);
     }
 }

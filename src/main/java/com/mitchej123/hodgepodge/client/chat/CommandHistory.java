@@ -37,8 +37,6 @@ public final class CommandHistory {
     private static final String HISTORY_FILE_EXTENSION = ".txt";
     private static final int MAX_UTF8_BYTES_PER_CHAR = 3;
     private static final int MAX_LINE_SEPARATOR_BYTES = 2;
-    private static final int MAX_LINE_BYTES = ChatLimits.LONGER_SENT_MESSAGE * MAX_UTF8_BYTES_PER_CHAR
-            + MAX_LINE_SEPARATOR_BYTES;
 
     private CommandHistory() {}
 
@@ -88,13 +86,16 @@ public final class CommandHistory {
         if (!historyFile.isFile()) {
             return Collections.emptyList();
         }
-        final long maxBytes = (long) TweaksConfig.commandHistoryLength * (long) MAX_LINE_BYTES;
+        final int maxMessageLength = ChatLimits.sentMessageLength();
+        final long maxLineBytes = (long) maxMessageLength * (long) MAX_UTF8_BYTES_PER_CHAR
+                + (long) MAX_LINE_SEPARATOR_BYTES;
+        final long maxBytes = (long) TweaksConfig.commandHistoryLength * maxLineBytes;
         try (InputStream input = new BoundedInputStream(FileUtils.openInputStream(historyFile), maxBytes)) {
             final Deque<String> lastLines = new ArrayDeque<>(TweaksConfig.commandHistoryLength);
             final LineIterator lines = IOUtils.lineIterator(input, StandardCharsets.UTF_8);
             while (lines.hasNext()) {
                 final String line = lines.nextLine();
-                if (line.length() <= ChatLimits.LONGER_SENT_MESSAGE) {
+                if (line.length() <= maxMessageLength) {
                     if (lastLines.size() == TweaksConfig.commandHistoryLength) {
                         lastLines.removeFirst();
                     }
