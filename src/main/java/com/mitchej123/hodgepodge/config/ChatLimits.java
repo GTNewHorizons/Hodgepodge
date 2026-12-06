@@ -1,6 +1,4 @@
-package com.mitchej123.hodgepodge.util;
-
-import com.mitchej123.hodgepodge.config.TweaksConfig;
+package com.mitchej123.hodgepodge.config;
 
 /**
  * Chat message length limits.

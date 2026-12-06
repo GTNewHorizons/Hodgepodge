@@ -23,10 +23,11 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.LineIterator;
 import org.apache.commons.io.input.BoundedInputStream;
 
+import com.gtnewhorizon.gtnhlib.client.event.WorldDeletionEvent;
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.mitchej123.hodgepodge.Common;
+import com.mitchej123.hodgepodge.config.ChatLimits;
 import com.mitchej123.hodgepodge.config.TweaksConfig;
-import com.mitchej123.hodgepodge.util.ChatLimits;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -37,6 +38,7 @@ import cpw.mods.fml.relauncher.Side;
 @EventBusSubscriber(side = Side.CLIENT)
 public final class CommandHistory {
 
+    private static final String LOCAL_DATA_DIRECTORY = "localdata";
     private static final String HISTORY_DIRECTORY = "command_history";
     private static final String LOCAL_DIRECTORY = "local";
     private static final String SERVER_DIRECTORY = "server";
@@ -80,18 +82,43 @@ public final class CommandHistory {
         findHistoryFile(minecraft).ifPresent((File file) -> save(file, kept));
     }
 
+    /**
+     * Removes the history of a local world that the player deletes.
+     */
+    @SubscribeEvent
+    public static void onWorldDeletion(WorldDeletionEvent event) {
+        final File historyFile = localHistoryFile(Minecraft.getMinecraft(), event.worldName);
+        if (!historyFile.isFile()) return;
+        try {
+            FileUtils.forceDelete(historyFile);
+        } catch (IOException e) {
+            Common.log.warn("Could not delete the command history file {}", historyFile, e);
+        }
+    }
+
     private static Optional<File> findHistoryFile(Minecraft minecraft) {
         final IntegratedServer integratedServer = minecraft.getIntegratedServer();
-        if (integratedServer != null) {
-            final String fileName = integratedServer.getFolderName() + HISTORY_FILE_EXTENSION;
-            return Optional.of(FileUtils.getFile(minecraft.mcDataDir, HISTORY_DIRECTORY, LOCAL_DIRECTORY, fileName));
-        }
+        if (integratedServer != null) return Optional.of(localHistoryFile(minecraft, integratedServer.getFolderName()));
         final ServerData serverData = minecraft.func_147104_D();
-        if (serverData != null) {
-            final String fileName = encodeFileName(serverData.serverIP) + HISTORY_FILE_EXTENSION;
-            return Optional.of(FileUtils.getFile(minecraft.mcDataDir, HISTORY_DIRECTORY, SERVER_DIRECTORY, fileName));
-        }
+        if (serverData != null) return Optional.of(serverHistoryFile(minecraft, serverData.serverIP));
         return Optional.empty();
+    }
+
+    private static File localHistoryFile(Minecraft minecraft, String worldFolderName) {
+        return historyFile(minecraft, LOCAL_DIRECTORY, worldFolderName);
+    }
+
+    private static File serverHistoryFile(Minecraft minecraft, String serverAddress) {
+        return historyFile(minecraft, SERVER_DIRECTORY, encodeFileName(serverAddress));
+    }
+
+    private static File historyFile(Minecraft minecraft, String kindDirectory, String baseName) {
+        return FileUtils.getFile(
+                minecraft.mcDataDir,
+                LOCAL_DATA_DIRECTORY,
+                HISTORY_DIRECTORY,
+                kindDirectory,
+                baseName + HISTORY_FILE_EXTENSION);
     }
 
     @SuppressWarnings("BlockingMethodInNonBlockingContext")

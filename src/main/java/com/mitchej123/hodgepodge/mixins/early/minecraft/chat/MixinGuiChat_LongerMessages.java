@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
-import com.mitchej123.hodgepodge.util.ChatLimits;
+import com.mitchej123.hodgepodge.config.ChatLimits;
 
 @Mixin(GuiChat.class)
 public class MixinGuiChat_LongerMessages {
