@@ -38,6 +38,12 @@ public enum Mixins implements IMixins {
             .addClientMixins("minecraft.sound.MixinMusicTicker")
             .setApplyIf(() -> TweaksConfig.configurableMusicDelay)
             .setPhase(Phase.EARLY)),
+    FIX_CAPE_PHYSICS(new MixinBuilder("Limit cape swing and stop capes resetting at high speed")
+            .addClientMixins(
+                    "minecraft.entity.player.MixinEntityPlayer_CapeResetDistance",
+                    "minecraft.render.MixinRenderPlayer_CapeSwing")
+            .setApplyIf(() -> TweaksConfig.fixCapePhysics)
+            .setPhase(Phase.EARLY)),
     SIGN_INPUT_IGNORES_FORMAT_CODES(new MixinBuilder("Sign input counts visible chars only")
             .addClientMixins(
                     "minecraft.gui.MixinGuiEditSign",

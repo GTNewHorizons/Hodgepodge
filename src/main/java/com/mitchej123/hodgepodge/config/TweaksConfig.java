@@ -77,6 +77,11 @@ public class TweaksConfig {
     @Config.DefaultInt(300)
     public static int musicDelayMaxSeconds;
 
+    @Config.Comment("Stops capes from flipping over the player when moving fast and from resetting when teleporting short distances")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixCapePhysics;
+
     @Config.Comment("Specify default LAN port to open an integrated server on. Set to 0 to always open the server on an automatically allocated port.")
     @Config.RangeInt(min = 0, max = 65535)
     @Config.DefaultInt(25565)
