@@ -16,7 +16,6 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.server.integrated.IntegratedServer;
-import net.minecraftforge.event.world.WorldEvent;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -24,6 +23,8 @@ import org.apache.commons.io.LineIterator;
 import org.apache.commons.io.input.BoundedInputStream;
 
 import com.gtnewhorizon.gtnhlib.client.event.WorldDeletionEvent;
+import com.gtnewhorizon.gtnhlib.client.event.WorldJoinEvent;
+import com.gtnewhorizon.gtnhlib.client.event.WorldLeaveEvent;
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.mitchej123.hodgepodge.Common;
 import com.mitchej123.hodgepodge.config.ChatLimits;
@@ -57,24 +58,21 @@ public final class CommandHistory {
     }
 
     /**
-     * Restores the history when player joins a world (local or server).
+     * Restores the history when the client joins a local world or a server.
      */
     @SubscribeEvent
-    public static void onWorldLoad(WorldEvent.Load event) {
-        if (!event.world.isRemote) return;
+    public static void onWorldJoin(WorldJoinEvent event) {
         final Minecraft minecraft = Minecraft.getMinecraft();
-        if (minecraft.theWorld != null) return;
         final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
         sentMessages.clear();
         findHistoryFile(minecraft).ifPresent((File file) -> sentMessages.addAll(load(file)));
     }
 
     /**
-     * Persists the history on world unload.
+     * Persists the history when the client leaves a local world or a server.
      */
     @SubscribeEvent
-    public static void onWorldUnload(WorldEvent.Unload event) {
-        if (!event.world.isRemote) return;
+    public static void onWorldLeave(WorldLeaveEvent event) {
         final Minecraft minecraft = Minecraft.getMinecraft();
         final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
         final int first = Math.max(0, sentMessages.size() - TweaksConfig.commandHistoryLength);
