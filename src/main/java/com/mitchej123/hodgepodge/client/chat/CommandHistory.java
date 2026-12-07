@@ -16,6 +16,7 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraftforge.event.world.WorldEvent;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -23,8 +24,6 @@ import org.apache.commons.io.LineIterator;
 import org.apache.commons.io.input.BoundedInputStream;
 
 import com.gtnewhorizon.gtnhlib.client.event.WorldDeletionEvent;
-import com.gtnewhorizon.gtnhlib.client.event.WorldJoinEvent;
-import com.gtnewhorizon.gtnhlib.client.event.WorldLeaveEvent;
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.mitchej123.hodgepodge.Common;
 import com.mitchej123.hodgepodge.config.ChatLimits;
@@ -61,18 +60,24 @@ public final class CommandHistory {
      * Restores the history when the client joins a local world or a server.
      */
     @SubscribeEvent
-    public static void onWorldJoin(WorldJoinEvent event) {
+    public static void onWorldLoad(WorldEvent.Load event) {
+        // Not a world of the client: the integrated server also loads its own worlds.
+        if (!event.world.isRemote) return;
         final Minecraft minecraft = Minecraft.getMinecraft();
+        // Not a join: on a dimension change, the client still has its previous world.
+        if (minecraft.theWorld != null) return;
         final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
         sentMessages.clear();
         findHistoryFile(minecraft).ifPresent((File file) -> sentMessages.addAll(load(file)));
     }
 
     /**
-     * Persists the history when the client leaves a local world or a server.
+     * Persists the history just before the client leaves a local world or a server, while the history and the server
+     * information still exist.
+     *
+     * @see com.mitchej123.hodgepodge.mixins.early.minecraft.chat.MixinMinecraft_PersistCommandHistory
      */
-    @SubscribeEvent
-    public static void onWorldLeave(WorldLeaveEvent event) {
+    public static void onWorldLeave() {
         final Minecraft minecraft = Minecraft.getMinecraft();
         final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
         final int first = Math.max(0, sentMessages.size() - TweaksConfig.commandHistoryLength);
