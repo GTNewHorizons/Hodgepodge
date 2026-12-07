@@ -84,11 +84,6 @@ Hodgepodge is LGPL-3.
 - VoxelMap: The Y coordinate is no longer off by one.
 - Witchery: Inhabited mirrors have fixed player skin reflections.
 
-## GregTech Pollution
-
-- Grass, flowers, and water are recolored based on pollution levels.
-- Pollution is added to Minecraft furnaces, all explosions, Galacticraft rockets, and to Railcraft coke ovens, fireboxes, tunnel bore, and Hobbyist steam engine.
-
 ## Other changes
 
 Various speedups and crash fixes are implemented, such as preventing "chunk bans" by increasing the packet size limits.
