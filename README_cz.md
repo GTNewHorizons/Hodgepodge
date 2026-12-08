@@ -83,11 +83,6 @@ Hodgepodge je licencován pod LGPL-3.
 - VoxelMap: Y souřadnice už není posunutá o jedničku.
 - Witchery: Opraveny odrazy skinů hráčů v obydlených zrcadlech.
 
-## GregTech znečištění
-
-- Tráva, květiny a voda jsou přebarveny podle míry znečištění.
-- Znečištění je přidáno k Minecraft pecím, všem výbuchům, Galacticraft raketám a Railcraft koksovým pecím, topenišť, tunelového vrtáku a hobby parního stroje. 
-
 ## Ostatní změny
 
 Jsou implementována různá zrychlení a opravy pádů, například prevence "chunk banů" zvýšením limitů velikosti paketů.

@@ -821,6 +821,10 @@ public enum Mixins implements IMixins {
             .addClientMixins("minecraft.chat.MixinGuiNewChat_CompactChat")
             .setApplyIf(() -> TweaksConfig.compactChat)
             .setPhase(Phase.EARLY)),
+    PERSIST_COMMAND_HISTORY(new MixinBuilder("Sent messages and commands are persisted for each server/local sessions.")
+            .addClientMixins("minecraft.chat.MixinMinecraft_PersistCommandHistory")
+            .setApplyIf(() -> TweaksConfig.persistCommandHistory)
+            .setPhase(Phase.EARLY)),
     NETTY_PATCH(new MixinBuilder("Fix NPE in Netty's Bootstrap class")
             .addClientMixins("netty.MixinBootstrap")
             .setApplyIf(() -> FixesConfig.fixNettyNPE)

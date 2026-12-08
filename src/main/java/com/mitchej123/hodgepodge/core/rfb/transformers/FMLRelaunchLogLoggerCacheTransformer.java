@@ -31,15 +31,23 @@ public class FMLRelaunchLogLoggerCacheTransformer implements RfbClassTransformer
     }
 
     @Override
-    public void transformClass(@NotNull ExtensibleClassLoader classLoader, @NotNull RfbClassTransformer.Context context,
-            @Nullable Manifest manifest, @NotNull String className, @NotNull ClassNodeHandle classNodeHandle) {
+    public boolean transformClassIfNeeded(@NotNull ExtensibleClassLoader classLoader,
+            @NotNull RfbClassTransformer.Context context, @Nullable Manifest manifest, @NotNull String className,
+            @NotNull ClassNodeHandle classNodeHandle) {
         final ClassNode classNode = classNodeHandle.getNode();
         if (classNode == null || !FMLRelaunchLogASMHelper.transform(classNode)) {
             LogManager.getLogger("HodgepodgeEarly")
                     .warn("[FMLRelaunchLogLoggerCacheTransformer] Unexpected shape, {} left unchanged", className);
-            return;
+            return false;
         }
         classNodeHandle.computeMaxs();
         HodgepodgeClassDump.dumpClass(className, classNodeHandle, this);
+        return true;
+    }
+
+    @Override
+    public void transformClass(@NotNull ExtensibleClassLoader classLoader, @NotNull RfbClassTransformer.Context context,
+            @Nullable Manifest manifest, @NotNull String className, @NotNull ClassNodeHandle classNodeHandle) {
+        transformClassIfNeeded(classLoader, context, manifest, className, classNodeHandle);
     }
 }
