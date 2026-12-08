@@ -40,6 +40,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixBogusIntegratedServerNPEs;
 
+    @Config.Comment("Stop a failed send on an FML mod channel (e.g. to a FakePlayer) from kicking the next player to use that channel. Logs the failure once, throttled, instead.")
+    @Config.DefaultBoolean(true)
+    public static boolean fixFMLSharedChannelSendFailures;
+
     @Config.Comment("Patch Forge's @Optional.Interface processor to also strip Signature attribute entries (fixes TypeNotPresentException from Class.getGenericInterfaces when an optional interface's mod is missing)")
     @Config.DefaultBoolean(true)
     public static boolean fixForgeOptionalInterfaceSignature;
@@ -632,6 +636,11 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean fixHotbarSelectionHeight;
+
+    @Config.Comment("Split mob drops larger than the item's max stack size into multiple valid sized stacks")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean splitOversizeMobDrops;
     /* ====== Minecraft fixes end ===== */
 
     // bukkit fixes
