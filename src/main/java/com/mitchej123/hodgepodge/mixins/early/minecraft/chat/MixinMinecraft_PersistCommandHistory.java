@@ -23,8 +23,9 @@ public class MixinMinecraft_PersistCommandHistory {
      * not a leave.
      */
     @Inject(method = "loadWorld(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V", at = @At("HEAD"))
-    private void N(WorldClient worldClientIn, String loadingMessage, CallbackInfo ci) {
-        if (worldClientIn != null || theWorld == null) return;
-        CommandHistory.onWorldLeave();
+    private void onWorldLeave(WorldClient worldClientIn, String loadingMessage, CallbackInfo ci) {
+        if (worldClientIn == null && theWorld != null) {
+            CommandHistory.onWorldLeave();
+        }
     }
 }
