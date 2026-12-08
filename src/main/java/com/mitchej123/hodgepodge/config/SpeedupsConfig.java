@@ -8,13 +8,30 @@ import com.gtnewhorizon.gtnhlib.config.Config;
 @Config.RequiresMcRestart
 public class SpeedupsConfig {
 
-    // Minecraft
-
+    // region Minecraft
     @Config.Comment({
             "Improves the performance of items significantly by not checking collisions against other entities for them. (Adapted from FalseTweaks)" })
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean fastItemEntityPhysics;
+
+    @Config.Comment("Merge stacks dropped when killing mobs before they are spawned to reduce lag with high level looting")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean optimizeMobDrops;
+
+    @Config.Comment("Drop mob loot as Avaritia clusters above a certain threshold to reduce lag, [Requires optimizeMobDrops]")
+    @Config.DefaultBoolean(true)
+    public static boolean mobsDropClusters;
+
+    @Config.Comment("Threshold used to drop mob loot as Avaritia clusters, in stacks, [Requires optimizeMobDrops]")
+    @Config.DefaultInt(64)
+    @Config.RangeInt(min = 1)
+    public static int mobsDropClustersThreshold;
+
+    @Config.Comment("Skip rendering item frame contents farther than 64 blocks and entire frames farther than 96 blocks")
+    @Config.DefaultBoolean(true)
+    public static boolean cullDistantItemFrameContents;
 
     @Config.Comment("Optimize ASMDataTable getAnnotationsFor for faster startup")
     @Config.DefaultBoolean(true)
@@ -81,6 +98,16 @@ public class SpeedupsConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean speedupLeafDecay;
+
+    @Config.Comment("Load texture map icons on multiple threads")
+    @Config.DefaultBoolean(false)
+    @Config.RequiresMcRestart
+    public static boolean asyncIconLoading;
+
+    @Config.Comment("Remove icon loading on texture map init")
+    @Config.DefaultBoolean(false)
+    @Config.RequiresMcRestart
+    public static boolean removeExtraIconLoad;
 
     @Config.Comment("Skip scheduling falling block ticks when the block below is solid")
     @Config.DefaultBoolean(true)
@@ -189,12 +216,19 @@ public class SpeedupsConfig {
     public static boolean batchDescriptionPacketsMixins;
 
     @Config.Comment("Batch Tile Entity Description S35PacketUpdateTileEntity Packets (Enables Code, Does not require restart)")
-    @Config.DefaultBoolean(true)
+    @Config.DefaultBoolean(false)
     public static boolean batchDescriptionPacketsCode;
 
     @Config.Comment("Tile Entity Packet Batching Blacklist (Fully Qualified Class Names, Does not require restart)")
     @Config.DefaultStringList({})
     public static String[] batchDescriptionBlacklist;
+
+    @Config.Comment({ "Transfer S35PacketUpdateTileEntity array buffers directly without NBT.",
+            "The NBT contained in S35PacketUpdateTileEntity must be of the format {[one character]: [byte array]}",
+            "(e.g. {\"X\": [B;0b, 1b]}) for this to apply for a given TileEntity." })
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean directTileEntityArraySerialization;
 
     @Config.Comment("Pool Inflater/Deflater instances for NBT compression to reduce native cleanup overhead")
     @Config.DefaultBoolean(true)
@@ -225,6 +259,19 @@ public class SpeedupsConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean optimizeWavefrontObjectModelLoading;
+
+    @Config.Comment("Avoid String.format overhead when resolving resource pack paths")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean optimizeResourcePackPath;
+
+    @Config.Comment({
+            "Keep the sound engine across the resource reload at the end of mod loading instead of restarting it.",
+            "Only when no sound has been created yet and the sound config is unchanged. Later reloads are unaffected." })
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean keepSoundEngineAtBoot;
+    // endregion
 
     // Biomes O' Plenty
 

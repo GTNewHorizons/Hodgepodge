@@ -16,6 +16,10 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean reloadSoundsButton;
 
+    @Config.Comment("Adds a button in the sounds menu for Hodgepodge's sound enhancements")
+    @Config.DefaultBoolean(true)
+    public static boolean soundEnhancementsButton;
+
     @Config.Comment("Adds system info to the F3 overlay (Java version and vendor; GPU name; OpenGL version; CPU cores; OS name, version and architecture)")
     @Config.DefaultBoolean(true)
     public static boolean addSystemInfo;
@@ -73,6 +77,11 @@ public class TweaksConfig {
     @Config.DefaultInt(300)
     public static int musicDelayMaxSeconds;
 
+    @Config.Comment("Stops capes from flipping over the player when moving fast and from resetting when teleporting short distances")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixCapePhysics;
+
     @Config.Comment("Specify default LAN port to open an integrated server on. Set to 0 to always open the server on an automatically allocated port.")
     @Config.RangeInt(min = 0, max = 65535)
     @Config.DefaultInt(25565)
@@ -98,9 +107,9 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableDefaultLanPort;
 
-    @Config.Comment("Use CMD key on MacOS to COPY / INSERT / SELECT in text fields (Chat, NEI, Server IP etc.)")
+    @Config.Comment("Use CTRL (CMD on MacOS) to COPY / PASTE / SELECT ALL / CUT in text fields (Chat, NEI, Server IP etc.), fixes these shortcuts not working with some keyboard layouts")
     @Config.DefaultBoolean(true)
-    public static boolean enableMacosCmdShortcuts;
+    public static boolean enableTextFieldCtrlShortcuts;
 
     @Config.Comment("Shows renderer's impact on FPS in vanilla lagometer")
     @Config.DefaultBoolean(true)
@@ -126,6 +135,10 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean improvedRedstoneWireHitbox;
 
+    @Config.Comment("Give blocks like stairs, fences, walls and anvils shaped selection outlines and hit areas.")
+    @Config.DefaultBoolean(true)
+    public static boolean shapedBlockOutlines;
+
     @Config.Comment("Allow players on your server to use fast block placement")
     @Config.DefaultBoolean(true)
     public static boolean fastBlockPlacingServerSide;
@@ -138,9 +151,18 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean showInventoryEffectIcons;
 
+    @Config.Comment("Uses a new player inventory texture and moves the 2x2 crafting grid, its output slot and the crafting title 2 pixels right and 4 pixels up.")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean moveInventoryCraftingGrid;
+
     @Config.Comment("Stops rendering the crosshair when you are playing in third person")
     @Config.DefaultBoolean(true)
     public static boolean hideCrosshairInThirdPerson;
+
+    @Config.Comment("Stops rendering the crosshair when a GUI screen (e.g. an inventory) is open")
+    @Config.DefaultBoolean(true)
+    public static boolean hideCrosshairInGui;
 
     @Config.Comment("Increase particle limit")
     @Config.DefaultBoolean(true)
@@ -174,6 +196,14 @@ public class TweaksConfig {
     @Config.Comment("Doesn't render the black box behind messages when the chat is closed")
     @Config.DefaultBoolean(true)
     public static boolean transparentChat;
+
+    @Config.Comment("Use a custom textured scrollbar")
+    @Config.DefaultBoolean(true)
+    public static boolean texturedScrollbar;
+
+    @Config.Comment("Draw the anvil enchantment cost text with a normal shadow on a translucent box and add the Inventory label, like modern vanilla")
+    @Config.DefaultBoolean(true)
+    public static boolean modernAnvilLabels;
 
     @Config.Comment("Sets the interval for auto saves in ticks (20 ticks = 1 second)")
     @Config.RangeInt(min = 1)
@@ -212,6 +242,11 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean betterModList;
 
+    @Config.Comment("Handle mouse input of scrolling lists (GuiSlot, GuiScrollingList) in mouse events instead of drawScreen, and keep the scroll bar drag anchored to the pressed point")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixScrollingLists;
+
     @Config.Comment({ "Controls the default sorting on the mod list GUI.", "0 - Default sort (load order)",
             "1 - A to Z sort", "2 - Z to A sort" })
     @Config.RangeInt(min = 0, max = 2)
@@ -242,15 +277,25 @@ public class TweaksConfig {
     @Config.DefaultInt(40)
     public static int anvilMaxLevel = 40;
 
+    @Config.Comment("Disable collisions for all EntityFX particles for performance")
+    @Config.DefaultBoolean(false)
+    @Config.RequiresMcRestart
+    public static boolean disableParticleCollisions;
+
     @Config.Comment("Removes the color codes from the chat logs")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean cleanChatLogs = true;
 
     @Config.Comment("Enable extra F1 toggle to hide GUI but keep rendering hand")
-    @Config.DefaultBoolean(true)
+    @Config.DefaultBoolean(false)
     @Config.RequiresMcRestart
     public static boolean f1ShowHand;
+
+    @Config.Comment("Always drop a single xp orb instead of subdividing into multiple, to reduce entity count and lag. Values above 32767 are still split")
+    @Config.DefaultBoolean(false)
+    @Config.RequiresMcRestart
+    public static boolean dropSingleXpOrb;
 
     // NBT String Pooling
 
@@ -334,6 +379,11 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean removeBOPDonatorEffect;
+
+    @Config.Comment("Add BOP lavenders to the bone meal pool in lavender fields")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean addBOPLavenderToBoneMealPool;
 
     // Cofh
 
@@ -453,6 +503,16 @@ public class TweaksConfig {
     @Config.DefaultBoolean(true)
     public static boolean changeCacheFileExtension;
 
+    // ZTones
+
+    @Config.Comment("Disable Z-Tones scroll swapping, along with its keybind and tooltip")
+    @Config.DefaultBoolean(false)
+    public static boolean ztonesDisableScrollSwap;
+
+    @Config.Comment("Z-Tones scroll swapping uses a rebindable key instead of Alt/Ctrl and no longer blocks clicks. Only applies if ztonesDisableScrollSwap is false")
+    @Config.DefaultBoolean(true)
+    public static boolean ztonesCycleKeybind;
+
     // Chunk generation and population config
 
     @Config.Comment("Disable terrain generation for new generated chunks (all blocks become air, biomes remain)")
@@ -466,6 +526,10 @@ public class TweaksConfig {
     @Config.Comment("Disable all extra mod chunk population for new generated chunks (e.g. Natura's clouds)")
     @Config.DefaultBoolean(false)
     public static boolean disableModdedChunkPopulation;
+
+    @Config.Comment("Disable emerald ore generation in Extreme Hills biomes")
+    @Config.DefaultBoolean(false)
+    public static boolean disableExtremeHillsEmeraldOre;
 
     @Config.Comment("Avoids droping items on container close, and instead places them in the player inventory. (Inspired from EFR)")
     @Config.DefaultBoolean(true)

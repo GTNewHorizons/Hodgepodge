@@ -11,19 +11,15 @@ public class Compat {
 
     private static boolean isClient;
 
+    private static boolean isAvaritiaPresent;
     private static boolean isNeiPresent;
     private static boolean doesNeiHaveBookmarkAPI;
-
     private static boolean isGT5Present;
-
+    private static boolean isLwjgl3ifyPresent;
     private static boolean isIC2CropPluginPresent;
-
     private static boolean isThaumcraftPresent;
-
     private static boolean isThaumicBasesPresent;
-
     private static boolean isRailcraftPresent;
-
     private static boolean isGalacticraftPresent;
     private static boolean isBiomesOPlentyPresent;
     private static boolean isDreamcraftPresent;
@@ -50,32 +46,21 @@ public class Compat {
             } catch (Exception ignored) {}
         }
 
+        isAvaritiaPresent = Loader.isModLoaded("Avaritia");
         isGT5Present = Loader.isModLoaded("gregtech") && !Loader.isModLoaded("gregapi");
-
+        isLwjgl3ifyPresent = Loader.isModLoaded("lwjgl3ify");
         isIC2CropPluginPresent = Loader.isModLoaded("Ic2Nei");
-
         isThaumcraftPresent = Loader.isModLoaded("Thaumcraft");
-
         isThaumicBasesPresent = Loader.isModLoaded("thaumicbases");
-
         isRailcraftPresent = Loader.isModLoaded("Railcraft");
-
         isGalacticraftPresent = Loader.isModLoaded("GalacticraftCore");
-
         isBiomesOPlentyPresent = Loader.isModLoaded("BiomesOPlenty");
-
         isDreamcraftPresent = Loader.isModLoaded("dreamcraft");
-
         isKleeSlabsPresent = Loader.isModLoaded("kleeslabs");
-
         isSFMPresent = Loader.isModLoaded("StevesFactoryManager");
-
         isTravellersGearPresent = Loader.isModLoaded("TravellersGear");
-
         isIC2Present = Loader.isModLoaded("IC2");
-
         isSupernovaPresent = Loader.isModLoaded("supernova");
-
         isCubicChunksPresent = Loader.isModLoaded("cubicchunks");
     }
 
@@ -92,8 +77,22 @@ public class Compat {
     /**
      * Cannot be used before pre-init phase.
      */
+    public static boolean isAvaritiaPresent() {
+        return isAvaritiaPresent;
+    }
+
+    /**
+     * Cannot be used before pre-init phase.
+     */
     public static boolean isGT5Present() {
         return isGT5Present;
+    }
+
+    /**
+     * Cannot be used before pre-init phase.
+     */
+    public static boolean isLwjgl3ifyPresent() {
+        return isLwjgl3ifyPresent;
     }
 
     /**
