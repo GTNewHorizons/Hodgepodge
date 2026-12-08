@@ -50,7 +50,7 @@ public class Hodgepodge {
 
     public static final boolean isGTNH = true;
 
-    private final ArtifactVersion minimumClientJoinVersion = new DefaultArtifactVersion("2.5.36");
+    private final ArtifactVersion minimumClientJoinVersion = new DefaultArtifactVersion("2.8.22");
 
     public Hodgepodge() {
         FMLCommonHandler.instance().registerCrashCallable(new ICrashCallable() {
