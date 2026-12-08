@@ -49,9 +49,9 @@ public final class PathSanitizer {
                     + INVISIBLE_CHARS
                     + "]");
     /**
-     * Other spaces look like a plain space but might be unfriendly to type back in a path.
+     * A sequence of spaces of any type looks like one plain space, but it is difficult to type in a path.
      */
-    private static final Pattern UNICODE_SPACE = Pattern.compile("\\p{Zs}");
+    private static final Pattern UNICODE_SPACE = Pattern.compile("\\p{Zs}+");
     /**
      * Windows maps these names to devices, even with an extension.
      *
