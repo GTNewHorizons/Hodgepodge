@@ -107,7 +107,7 @@ public final class CommandHistory {
     }
 
     private static File serverHistoryFile(Minecraft minecraft, String serverName) {
-        return historyFile(minecraft, SERVER_DIRECTORY, PathSanitizer.sanitizeFileName(serverName));
+        return historyFile(minecraft, SERVER_DIRECTORY, serverName);
     }
 
     private static File historyFile(Minecraft minecraft, String kindDirectory, String baseName) {
@@ -116,7 +116,7 @@ public final class CommandHistory {
                 LOCAL_DATA_DIRECTORY,
                 HISTORY_DIRECTORY,
                 kindDirectory,
-                baseName + HISTORY_FILE_EXTENSION);
+                PathSanitizer.sanitizeFileName(baseName + HISTORY_FILE_EXTENSION));
     }
 
     @SuppressWarnings({ "UnstableApiUsage", "BlockingMethodInNonBlockingContext" })
