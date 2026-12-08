@@ -54,11 +54,14 @@ public class MixinNetHandlerPlayServer_FixInstantMineGhostBlock {
      * update packet to tell the client the state of the block that's on the server leaving a ghost block on the client.
      * Status 1 and 2 already resync the block in the vanilla code, so we do the same for status 0.
      */
-    @Inject(method = "processPlayerDigging", at = @At("TAIL"))
+    @Inject(
+            method = "processPlayerDigging",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/server/management/ItemInWorldManager;onBlockClicked(IIII)V",
+                    shift = At.Shift.AFTER))
     private void resyncBlockAfterStartDigging(C07PacketPlayerDigging packetIn, CallbackInfo ci) {
-        if (packetIn.func_149506_g() == 0) {
-            hp$resyncBlock(packetIn.func_149505_c(), packetIn.func_149503_d(), packetIn.func_149502_e());
-        }
+        hp$resyncBlock(packetIn.func_149505_c(), packetIn.func_149503_d(), packetIn.func_149502_e());
     }
 
     @Unique
