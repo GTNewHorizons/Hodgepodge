@@ -178,11 +178,13 @@ public class TweaksConfig {
 
     @Config.Comment("Sent messages and commands are persisted for each world sessions.")
     @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
     public static boolean persistCommandHistory;
 
     @Config.Comment("Maximum number of commands to persist in history.")
     @Config.RangeInt(min = 1, max = 32767)
     @Config.DefaultInt(50)
+    @Config.RequiresMcRestart
     public static int commandHistoryLength;
 
     @Config.Comment("Adds pick block functionality to survival mode")
