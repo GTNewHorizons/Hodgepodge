@@ -51,7 +51,7 @@ public final class PathSanitizer {
     /**
      * A sequence of spaces of any type looks like one plain space, but it is difficult to type in a path.
      */
-    private static final Pattern UNICODE_SPACE = Pattern.compile("\\p{Zs}+");
+    private static final Pattern UNICODE_SPACES = Pattern.compile("\\p{Zs}+");
     /**
      * Windows maps these names to devices, even with an extension.
      *
@@ -80,7 +80,7 @@ public final class PathSanitizer {
      * @return A name that can be trusted to be safe for file reading/creation
      */
     public static String sanitizeFileName(String input) {
-        String name = UNICODE_SPACE.matcher(input).replaceAll(" ");
+        String name = UNICODE_SPACES.matcher(input).replaceAll(" ");
         name = ILLEGAL_FILE_NAME_CHARS.matcher(name).replaceAll("-");
         name = WINDOWS_RESERVED_NAME.matcher(name).matches() ? "-" + name : name;
         name = truncateKeepingExtension(name);
