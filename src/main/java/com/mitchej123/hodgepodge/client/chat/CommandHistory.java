@@ -1,15 +1,15 @@
 package com.mitchej123.hodgepodge.client.chat;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,10 +19,8 @@ import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraftforge.event.world.WorldEvent;
 
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.io.LineIterator;
-import org.apache.commons.io.input.BoundedInputStream;
 
+import com.google.common.collect.EvictingQueue;
 import com.gtnewhorizon.gtnhlib.client.event.WorldDeletionEvent;
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.mitchej123.hodgepodge.Common;
@@ -43,8 +41,6 @@ public final class CommandHistory {
     private static final String LOCAL_DIRECTORY = "local";
     private static final String SERVER_DIRECTORY = "server";
     private static final String HISTORY_FILE_EXTENSION = ".txt";
-    private static final int MAX_UTF8_BYTES_PER_CHAR = 3;
-    private static final int MAX_LINE_SEPARATOR_BYTES = 2;
 
     private CommandHistory() {}
 
@@ -133,26 +129,15 @@ public final class CommandHistory {
         }
     }
 
+    @SuppressWarnings({ "UnstableApiUsage", "BlockingMethodInNonBlockingContext" })
     private static List<String> load(File historyFile) {
         if (!historyFile.isFile()) return Collections.emptyList();
         final int maxMessageLength = ChatLimits.sentMessageLength();
-        final long maxLineBytes = (long) maxMessageLength * (long) MAX_UTF8_BYTES_PER_CHAR
-                + (long) MAX_LINE_SEPARATOR_BYTES;
-        final long maxBytes = (long) TweaksConfig.commandHistoryLength * maxLineBytes;
-        try (InputStream input = new BoundedInputStream(FileUtils.openInputStream(historyFile), maxBytes)) {
-            final Deque<String> lastLines = new ArrayDeque<>(TweaksConfig.commandHistoryLength);
-            final LineIterator lines = IOUtils.lineIterator(input, StandardCharsets.UTF_8);
-            while (lines.hasNext()) {
-                final String line = lines.nextLine();
-                if (line.length() <= maxMessageLength) {
-                    if (lastLines.size() == TweaksConfig.commandHistoryLength) {
-                        lastLines.removeFirst();
-                    }
-                    lastLines.addLast(line);
-                }
-            }
+        try (BufferedReader reader = Files.newBufferedReader(historyFile.toPath(), StandardCharsets.UTF_8)) {
+            final EvictingQueue<String> lastLines = EvictingQueue.create(TweaksConfig.commandHistoryLength);
+            reader.lines().filter((String line) -> line.length() <= maxMessageLength).forEach(lastLines::add);
             return new ArrayList<>(lastLines);
-        } catch (IOException | IllegalStateException e) {
+        } catch (IOException | UncheckedIOException e) {
             Common.log.warn("Could not load the command history file {}", historyFile, e);
             return Collections.emptyList();
         }
