@@ -4,8 +4,6 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -26,6 +24,7 @@ import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.mitchej123.hodgepodge.Common;
 import com.mitchej123.hodgepodge.config.ChatLimits;
 import com.mitchej123.hodgepodge.config.TweaksConfig;
+import com.mitchej123.hodgepodge.util.PathSanitizer;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -107,8 +106,8 @@ public final class CommandHistory {
         return historyFile(minecraft, LOCAL_DIRECTORY, worldFolderName);
     }
 
-    private static File serverHistoryFile(Minecraft minecraft, String serverAddress) {
-        return historyFile(minecraft, SERVER_DIRECTORY, encodeFileName(serverAddress));
+    private static File serverHistoryFile(Minecraft minecraft, String serverName) {
+        return historyFile(minecraft, SERVER_DIRECTORY, PathSanitizer.sanitizeFileName(serverName));
     }
 
     private static File historyFile(Minecraft minecraft, String kindDirectory, String baseName) {
@@ -118,15 +117,6 @@ public final class CommandHistory {
                 HISTORY_DIRECTORY,
                 kindDirectory,
                 baseName + HISTORY_FILE_EXTENSION);
-    }
-
-    @SuppressWarnings("BlockingMethodInNonBlockingContext")
-    private static String encodeFileName(String serverAddress) {
-        try {
-            return URLEncoder.encode(serverAddress, StandardCharsets.UTF_8.name());
-        } catch (UnsupportedEncodingException e) {
-            throw new IllegalStateException(e);
-        }
     }
 
     @SuppressWarnings({ "UnstableApiUsage", "BlockingMethodInNonBlockingContext" })
