@@ -118,7 +118,7 @@ public final class CommandHistory {
                 HISTORY_DIRECTORY,
                 kindDirectory,
                 // shortHash prevents sanitized name collisions
-                PathSanitizer.sanitizeFileName(baseName + "-" + shortHash(baseName) + HISTORY_FILE_EXTENSION));
+                PathSanitizer.sanitizePortableFileName(baseName + "-" + shortHash(baseName) + HISTORY_FILE_EXTENSION));
     }
 
     /**

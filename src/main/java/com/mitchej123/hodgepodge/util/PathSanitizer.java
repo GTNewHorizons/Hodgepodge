@@ -15,6 +15,10 @@ public final class PathSanitizer {
     // This class just has some static utilities
     private PathSanitizer() {}
 
+    // On Linux it's just /, macOS forbids / and :
+    // On Windows it's <>:"/\|?*
+    private static final Pattern ILLEGAL_FILE_NAME_CHARS = Pattern.compile("[/\\\\<>:\"|?*]");
+
     /**
      * Linux and Android do not accept these characters in a file name.
      */
@@ -39,9 +43,9 @@ public final class PathSanitizer {
      */
     private static final String INVISIBLE_CHARS = "\\p{Cc}\\p{Cf}\\p{Co}\\p{Zl}\\p{Zp}";
     /**
-     * Characters to replace in a file name.
+     * Characters to replace in a portable file name.
      */
-    private static final Pattern ILLEGAL_FILE_NAME_CHARS = Pattern.compile(
+    private static final Pattern NON_PORTABLE_CHARS = Pattern.compile(
             "[" + LINUX_FORBIDDEN_CHARS
                     + MACOS_FORBIDDEN_CHARS
                     + WINDOWS_FORBIDDEN_CHARS
@@ -74,14 +78,24 @@ public final class PathSanitizer {
     private static final int MAX_NAME_BYTES = 255;
 
     /**
-     * Makes a file name from input safe on Linux, macOS, Windows and Android.
+     * Replaces all illegal characters (including directory separators) for a file name from input with dashes.
      *
      * @param input The untrusted file name
      * @return A name that can be trusted to be safe for file reading/creation
      */
     public static String sanitizeFileName(String input) {
+        return ILLEGAL_FILE_NAME_CHARS.matcher(input).replaceAll("-").replace('\0', '-');
+    }
+
+    /**
+     * Makes a file name from input safe on Linux, macOS, Windows and Android.
+     *
+     * @param input The untrusted file name
+     * @return A name that can be trusted to be safe for file reading/creation
+     */
+    public static String sanitizePortableFileName(String input) {
         String name = UNICODE_SPACES.matcher(input).replaceAll(" ");
-        name = ILLEGAL_FILE_NAME_CHARS.matcher(name).replaceAll("-");
+        name = NON_PORTABLE_CHARS.matcher(name).replaceAll("-");
         name = truncateKeepingExtension(name);
         name = WINDOWS_RESERVED_NAME.matcher(name).matches() ? truncateKeepingExtension("-" + name) : name;
         return TRAILING_SPACE_OR_DOT.matcher(name).replaceAll("-");
