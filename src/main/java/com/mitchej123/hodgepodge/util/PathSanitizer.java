@@ -82,8 +82,8 @@ public final class PathSanitizer {
     public static String sanitizeFileName(String input) {
         String name = UNICODE_SPACES.matcher(input).replaceAll(" ");
         name = ILLEGAL_FILE_NAME_CHARS.matcher(name).replaceAll("-");
-        name = WINDOWS_RESERVED_NAME.matcher(name).matches() ? "-" + name : name;
         name = truncateKeepingExtension(name);
+        name = WINDOWS_RESERVED_NAME.matcher(name).matches() ? truncateKeepingExtension("-" + name) : name;
         return TRAILING_SPACE_OR_DOT.matcher(name).replaceAll("-");
     }
 
