@@ -11,7 +11,6 @@ import com.google.common.base.Strings;
 
 class PathSanitizerTest {
 
-    private static final int MAX_FILE_NAME_BYTES = 255;
     private static final String SUFFIX = "-1a2b";
 
     @Test
@@ -35,20 +34,20 @@ class PathSanitizerTest {
     @Test
     void longNameWithoutExtensionIsCut() {
         assertEquals(
-                Strings.repeat("a", MAX_FILE_NAME_BYTES),
+                Strings.repeat("a", PathSanitizer.MAX_NAME_BYTES),
                 PathSanitizer.sanitizePortableFileName(Strings.repeat("a", 300)));
     }
 
     @Test
     void cutKeepsMultiByteCharactersWhole() {
-        final String fittingStart = Strings.repeat("a", MAX_FILE_NAME_BYTES - 1);
+        final String fittingStart = Strings.repeat("a", PathSanitizer.MAX_NAME_BYTES - 1);
         assertEquals(fittingStart, PathSanitizer.sanitizePortableFileName(fittingStart + "é"));
     }
 
     @Test
     void extensionLongerThanTheLimitIsCut() {
         assertEquals(
-                "a." + Strings.repeat("b", MAX_FILE_NAME_BYTES - "a.".length()),
+                "a." + Strings.repeat("b", PathSanitizer.MAX_NAME_BYTES - "a.".length()),
                 PathSanitizer.sanitizePortableFileName("a." + Strings.repeat("b", 300)));
     }
 
@@ -97,7 +96,7 @@ class PathSanitizerTest {
 
     @Test
     void trailingSpaceLeftByTheCutBecomesOneDash() {
-        final String keptStart = Strings.repeat("a", MAX_FILE_NAME_BYTES - "-.txt".length());
+        final String keptStart = Strings.repeat("a", PathSanitizer.MAX_NAME_BYTES - "-.txt".length());
         final String longName = keptStart + " " + Strings.repeat("b", 10) + ".txt";
         assertEquals(keptStart + "-.txt", PathSanitizer.sanitizePortableFileName(longName));
     }
@@ -106,7 +105,7 @@ class PathSanitizerTest {
     void suffixIsKeptOnALongName() {
         final String fileName = PathSanitizer.sanitizePortableFileName(Strings.repeat("é", 300) + ".txt", SUFFIX);
         assertTrue(fileName.endsWith(SUFFIX + ".txt"), fileName);
-        assertTrue(fileName.getBytes(StandardCharsets.UTF_8).length <= MAX_FILE_NAME_BYTES, fileName);
+        assertTrue(fileName.getBytes(StandardCharsets.UTF_8).length <= PathSanitizer.MAX_NAME_BYTES, fileName);
     }
 
     @Test

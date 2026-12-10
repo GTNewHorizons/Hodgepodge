@@ -82,14 +82,14 @@ class CommandHistoryTest {
     void serverHistoryHasTheServerName() {
         joinServer(new ServerData(SERVER_NAME, "example.com"));
         CommandHistory.onWorldLeave();
-        assertTrue(Files.isRegularFile(historyPath("server", SERVER_NAME + ".txt")));
+        assertTrue(Files.isRegularFile(serverHistoryPath(SERVER_NAME)));
     }
 
     @Test
     void serverWithoutServerDataHasTheFmlName() {
         joinServer(null);
         CommandHistory.onWorldLeave();
-        assertTrue(Files.isRegularFile(historyPath("server", "Command Line.txt")));
+        assertTrue(Files.isRegularFile(serverHistoryPath(CommandHistory.COMMAND_LINE_SERVER_NAME)));
     }
 
     @Test
@@ -213,7 +213,7 @@ class CommandHistoryTest {
 
     @SuppressWarnings("BlockingMethodInNonBlockingContext")
     private long serverHistoryFileCount() throws IOException {
-        try (Stream<Path> files = Files.list(historyDirectory("server"))) {
+        try (Stream<Path> files = Files.list(historyDirectory(CommandHistory.SERVER_DIRECTORY))) {
             return files.count();
         }
     }
@@ -223,15 +223,17 @@ class CommandHistoryTest {
     }
 
     private Path localHistoryPath() {
-        return historyPath("local", WORLD_NAME + ".txt");
+        return historyDirectory(CommandHistory.LOCAL_DIRECTORY)
+                .resolve(WORLD_NAME + CommandHistory.HISTORY_FILE_EXTENSION);
     }
 
-    private Path historyPath(String kindDirectory, String fileName) {
-        return historyDirectory(kindDirectory).resolve(fileName);
+    private Path serverHistoryPath(String serverName) {
+        return historyDirectory(CommandHistory.SERVER_DIRECTORY)
+                .resolve(serverName + CommandHistory.HISTORY_FILE_EXTENSION);
     }
 
     private Path historyDirectory(String kindDirectory) {
-        return dataDirectory.resolve("localdata").resolve("command_history").resolve(kindDirectory);
+        return dataDirectory.resolve(CommandHistory.HISTORY_DIRECTORY).resolve(kindDirectory);
     }
 
     private static List<String> overlyLongHistory() {

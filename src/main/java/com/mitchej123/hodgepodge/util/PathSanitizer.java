@@ -81,7 +81,7 @@ public final class PathSanitizer {
      * Linux, macOS and Android limit a name to 255 UTF-8 bytes, and Windows to 255 UTF-16 units, which 255 UTF-8 bytes
      * never exceed. The game limits what a player types, but not what other tools or mods write.
      */
-    private static final int MAX_NAME_BYTES = 255;
+    public static final int MAX_NAME_BYTES = 255;
 
     /**
      * Replaces all illegal characters (including directory separators) for a file name from input with dashes.

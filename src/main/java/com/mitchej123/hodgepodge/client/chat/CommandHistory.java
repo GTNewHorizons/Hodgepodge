@@ -33,16 +33,16 @@ import cpw.mods.fml.relauncher.Side;
 @EventBusSubscriber(side = Side.CLIENT)
 public final class CommandHistory {
 
-    private static final String HISTORY_DIRECTORY = "localdata/command_history";
-    private static final String LOCAL_DIRECTORY = "local";
-    private static final String SERVER_DIRECTORY = "server";
-    private static final String HISTORY_FILE_EXTENSION = ".txt";
+    public static final String HISTORY_DIRECTORY = "localdata/command_history";
+    public static final String LOCAL_DIRECTORY = "local";
+    public static final String SERVER_DIRECTORY = "server";
+    public static final String HISTORY_FILE_EXTENSION = ".txt";
     /**
      * In some cases with --server option, server data is not set. This is FML's default name.
      *
      * @see cpw.mods.fml.client.FMLClientHandler#connectToServerAtStartup(String, int)
      */
-    private static final String COMMAND_LINE_SERVER_NAME = "Command Line";
+    public static final String COMMAND_LINE_SERVER_NAME = "Command Line";
 
     private CommandHistory() {}
 
