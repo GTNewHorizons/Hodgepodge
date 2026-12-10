@@ -787,6 +787,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesDrumEatingCells;
 
+    @Config.Comment("Fix Extra Utilities drums caching tinted fluid colors per shared icon")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesDrumFluidColor;
+
     @Config.Comment("Fix Extra Utilities Lapis Caelestis microblocks rendering")
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesGreenscreenMicroblocks;
