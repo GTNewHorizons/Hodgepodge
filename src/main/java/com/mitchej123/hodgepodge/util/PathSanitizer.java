@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
 import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Utilities for sanitizing file paths generated with user input
@@ -57,6 +58,11 @@ public final class PathSanitizer {
      */
     private static final Pattern UNICODE_SPACES = Pattern.compile("\\p{Zs}+");
     /**
+     * Spaces at the end of a base name are difficult to see. A mark keeps the name distinct from the same name without
+     * them.
+     */
+    private static final Pattern TRAILING_SPACES = Pattern.compile(" +$");
+    /**
      * Windows maps these names to devices, even with an extension.
      *
      * @see <a href="https://learn.microsoft.com/windows/win32/fileio/naming-a-file">Naming Files, Paths, and
@@ -94,20 +100,39 @@ public final class PathSanitizer {
      * @return A name that can be trusted to be safe for file reading/creation
      */
     public static String sanitizePortableFileName(String input) {
-        String name = UNICODE_SPACES.matcher(input).replaceAll(" ");
-        name = NON_PORTABLE_CHARS.matcher(name).replaceAll("-");
-        name = truncateKeepingExtension(name);
-        name = WINDOWS_RESERVED_NAME.matcher(name).matches() ? truncateKeepingExtension("-" + name) : name;
+        return sanitizePortableFileName(input, "");
+    }
+
+    /**
+     * Makes a file name from input safe on Linux, macOS, Windows and Android, with a suffix on its base name that a
+     * long name does not remove.
+     *
+     * @param input  The untrusted file name
+     * @param suffix Kept at the end of the base name regardless of truncations
+     * @return A name that can be trusted to be safe for file reading/creation
+     */
+    public static String sanitizePortableFileName(String input, String suffix) {
+        String name = truncateBaseName(replaceNonPortableChars(input), replaceNonPortableChars(suffix));
+        name = WINDOWS_RESERVED_NAME.matcher(name).matches() ? truncateBaseName("-" + name, "") : name;
         return TRAILING_SPACE_OR_DOT.matcher(name).replaceAll("-");
     }
 
-    private static String truncateKeepingExtension(String name) {
+    private static String replaceNonPortableChars(String text) {
+        return NON_PORTABLE_CHARS.matcher(UNICODE_SPACES.matcher(text).replaceAll(" ")).replaceAll("-");
+    }
+
+    private static String truncateBaseName(String name, String suffix) {
         final int extensionIndex = FilenameUtils.indexOfExtension(name);
-        if (extensionIndex < 0) return truncateUtf8(name, MAX_NAME_BYTES);
-        final String extension = name.substring(extensionIndex);
-        final int baseMaxBytes = MAX_NAME_BYTES - extension.getBytes(StandardCharsets.UTF_8).length;
-        if (baseMaxBytes < 0) return truncateUtf8(name, MAX_NAME_BYTES);
-        return truncateUtf8(name.substring(0, extensionIndex), baseMaxBytes) + extension;
+        final String baseName = markTrailingSpaces(
+                StringUtils.stripStart(extensionIndex < 0 ? name : name.substring(0, extensionIndex), " "));
+        final String keptEnd = suffix + (extensionIndex < 0 ? "" : name.substring(extensionIndex));
+        final int baseMaxBytes = MAX_NAME_BYTES - keptEnd.getBytes(StandardCharsets.UTF_8).length;
+        if (baseMaxBytes < 0) return truncateUtf8(baseName + keptEnd, MAX_NAME_BYTES);
+        return markTrailingSpaces(truncateUtf8(baseName, baseMaxBytes)) + keptEnd;
+    }
+
+    private static String markTrailingSpaces(String baseName) {
+        return TRAILING_SPACES.matcher(baseName).replaceFirst("-");
     }
 
     private static String truncateUtf8(String name, int maxBytes) {
