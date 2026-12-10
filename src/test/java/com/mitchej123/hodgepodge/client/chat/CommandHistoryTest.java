@@ -3,12 +3,10 @@ package com.mitchej123.hodgepodge.client.chat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
@@ -18,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiIngame;
@@ -75,19 +74,22 @@ class CommandHistoryTest {
     @Test
     void localWorldHistoryHasTheWorldFolderName() {
         joinLocalWorld();
-        assertEquals(historyPath("local", WORLD_NAME + ".txt"), CommandHistory.currentHistoryFile());
+        CommandHistory.onWorldLeave();
+        assertTrue(Files.isRegularFile(localHistoryPath()));
     }
 
     @Test
     void serverHistoryHasTheServerName() {
-        when(minecraft.func_147104_D()).thenReturn(new ServerData(SERVER_NAME, "example.com"));
-        assertEquals(historyPath("server", SERVER_NAME + ".txt"), CommandHistory.currentHistoryFile());
+        joinServer(new ServerData(SERVER_NAME, "example.com"));
+        CommandHistory.onWorldLeave();
+        assertTrue(Files.isRegularFile(historyPath("server", SERVER_NAME + ".txt")));
     }
 
     @Test
     void serverWithoutServerDataHasTheFmlName() {
-        when(minecraft.func_147104_D()).thenReturn(null);
-        assertEquals(historyPath("server", "Command Line.txt"), CommandHistory.currentHistoryFile());
+        joinServer(null);
+        CommandHistory.onWorldLeave();
+        assertTrue(Files.isRegularFile(historyPath("server", "Command Line.txt")));
     }
 
     @Test
@@ -100,21 +102,25 @@ class CommandHistoryTest {
     }
 
     @Test
-    void namesThatSanitizeAlikeGetDistinctFileNames() {
-        assertNotEquals(CommandHistory.distinctFileName("a:b"), CommandHistory.distinctFileName("a?b"));
+    void namesThatSanitizeAlikeGetDistinctFileNames() throws IOException {
+        leaveServer("a:b");
+        leaveServer("a?b");
+        assertEquals(2L, serverHistoryFileCount());
     }
 
     @Test
-    void longNamesThatDifferAfterTheCutGetDistinctFileNames() {
+    void longNamesThatDifferAfterTheCutGetDistinctFileNames() throws IOException {
         final String start = Strings.repeat("a", LONG_NAME_LENGTH - 1);
-        assertNotEquals(CommandHistory.distinctFileName(start + "b"), CommandHistory.distinctFileName(start + "c"));
+        leaveServer(start + "b");
+        leaveServer(start + "c");
+        assertEquals(2L, serverHistoryFileCount());
     }
 
     @Test
     void overlyLongHistoryFileRestoresOnlyTheLastMessages() throws Exception {
         final List<String> messages = overlyLongHistory();
         writeHistoryFile(utf8Lines(messages));
-        joinLocalWorldWithChat();
+        joinLocalWorld();
         loadWorld();
         assertEquals(lastMessages(messages), sentMessages);
     }
@@ -124,7 +130,7 @@ class CommandHistoryTest {
     void overlyLongHistorySavesOnlyTheLastMessages() throws IOException {
         final List<String> messages = overlyLongHistory();
         sentMessages.addAll(messages);
-        joinLocalWorldWithChat();
+        joinLocalWorld();
         CommandHistory.onWorldLeave();
         assertEquals(lastMessages(messages), Files.readAllLines(localHistoryPath(), StandardCharsets.UTF_8));
     }
@@ -144,7 +150,7 @@ class CommandHistoryTest {
     void failedLoadLeavesAnEmptyHistory() throws IOException {
         writeHistoryFile(new byte[] { (byte) 0xC3, (byte) 0x28 });
         sentMessages.add("previous message");
-        joinLocalWorldWithChat();
+        joinLocalWorld();
         assertDoesNotThrow(this::loadWorld);
         assertTrue(sentMessages.isEmpty(), sentMessages.toString());
     }
@@ -154,14 +160,14 @@ class CommandHistoryTest {
     void failedSaveDoesNotThrow() throws IOException {
         Files.createDirectories(localHistoryPath());
         sentMessages.add("message");
-        joinLocalWorldWithChat();
+        joinLocalWorld();
         assertDoesNotThrow(CommandHistory::onWorldLeave);
     }
 
     private void assertOnlyLinesWithinTheLimitAreRestored(int limit) throws Exception {
         final String longestLine = Strings.repeat("a", limit);
         writeHistoryFile(utf8Lines(Arrays.asList(longestLine, Strings.repeat("b", limit + 1))));
-        joinLocalWorldWithChat();
+        joinLocalWorld();
         loadWorld();
         assertEquals(Collections.singletonList(longestLine), sentMessages);
     }
@@ -170,10 +176,20 @@ class CommandHistoryTest {
         final IntegratedServer server = mock(IntegratedServer.class);
         when(server.getFolderName()).thenReturn(WORLD_NAME);
         when(minecraft.getIntegratedServer()).thenReturn(server);
+        installChat();
     }
 
-    private void joinLocalWorldWithChat() {
-        joinLocalWorld();
+    private void joinServer(ServerData serverData) {
+        when(minecraft.func_147104_D()).thenReturn(serverData);
+        installChat();
+    }
+
+    private void leaveServer(String serverName) {
+        joinServer(new ServerData(serverName, "example.com"));
+        CommandHistory.onWorldLeave();
+    }
+
+    private void installChat() {
         final GuiNewChat chat = mock(GuiNewChat.class);
         when(chat.getSentMessages()).thenReturn(sentMessages);
         final GuiIngame ingame = mock(GuiIngame.class);
@@ -195,17 +211,27 @@ class CommandHistoryTest {
         Files.write(localHistoryPath(), content);
     }
 
+    @SuppressWarnings("BlockingMethodInNonBlockingContext")
+    private long serverHistoryFileCount() throws IOException {
+        try (Stream<Path> files = Files.list(historyDirectory("server"))) {
+            return files.count();
+        }
+    }
+
     private static byte[] utf8Lines(List<String> lines) {
         return String.join("\n", lines).getBytes(StandardCharsets.UTF_8);
     }
 
     private Path localHistoryPath() {
-        return historyPath("local", WORLD_NAME + ".txt").toPath();
+        return historyPath("local", WORLD_NAME + ".txt");
     }
 
-    private File historyPath(String kindDirectory, String fileName) {
-        return dataDirectory.resolve("localdata").resolve("command_history").resolve(kindDirectory).resolve(fileName)
-                .toFile();
+    private Path historyPath(String kindDirectory, String fileName) {
+        return historyDirectory(kindDirectory).resolve(fileName);
+    }
+
+    private Path historyDirectory(String kindDirectory) {
+        return dataDirectory.resolve("localdata").resolve("command_history").resolve(kindDirectory);
     }
 
     private static List<String> overlyLongHistory() {

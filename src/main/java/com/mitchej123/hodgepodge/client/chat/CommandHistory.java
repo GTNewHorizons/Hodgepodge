@@ -112,7 +112,7 @@ public final class CommandHistory {
         }
     }
 
-    static File currentHistoryFile() {
+    private static File currentHistoryFile() {
         final Minecraft minecraft = Minecraft.getMinecraft();
         final IntegratedServer server = minecraft.getIntegratedServer();
         if (server != null) return historyFile(LOCAL_DIRECTORY, server.getFolderName());
@@ -120,12 +120,12 @@ public final class CommandHistory {
         return historyFile(SERVER_DIRECTORY, serverData == null ? COMMAND_LINE_SERVER_NAME : serverData.serverName);
     }
 
-    static File historyFile(String kindDirectory, String name) {
+    private static File historyFile(String kindDirectory, String name) {
         return FileUtils
                 .getFile(Minecraft.getMinecraft().mcDataDir, HISTORY_DIRECTORY, kindDirectory, distinctFileName(name));
     }
 
-    static String distinctFileName(String name) {
+    private static String distinctFileName(String name) {
         final String plainName = name + HISTORY_FILE_EXTENSION;
         if (PathSanitizer.sanitizePortableFileName(plainName).equals(plainName)) return plainName;
         final CRC32 crc = new CRC32();
