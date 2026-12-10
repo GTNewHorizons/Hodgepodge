@@ -18,6 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape;
 import com.gtnewhorizon.gtnhlib.api.OutlineShape;
+import com.mitchej123.hodgepodge.Compat;
+
+import gregtech.GTMod;
 
 @Mixin(BlockHopper.class)
 public abstract class MixinBlockHopper_OutlineShape implements IBlockWithOutlineShape {
@@ -53,6 +56,9 @@ public abstract class MixinBlockHopper_OutlineShape implements IBlockWithOutline
 
     @Override
     public OutlineShape getOutlineShape(World world, int x, int y, int z) {
+        if (world.isRemote && Compat.isGT5Present() && GTMod.clientProxy().forceFullBlockBB()) {
+            return OutlineShape.EMPTY;
+        }
         return hodgepodge$SHAPES[hodgepodge$facing(world, x, y, z)];
     }
 
