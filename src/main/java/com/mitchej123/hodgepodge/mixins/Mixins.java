@@ -288,11 +288,8 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixEntityAttributesRange)
             .setPhase(Phase.EARLY)),
     FIX_LONG_POTION_DURATION(new MixinBuilder("Fix Potion Durations Longer Than 27 Minutes")
-            .addCommonMixins(
-                    "minecraft.packets.MixinS1DPacketEntityEffect_LongDuration",
-                    "minecraft.network.MixinNetHandlerPlayServer_LongPotionDuration",
-                    "minecraft.potion.PotionEffectAccessor")
-            .setApplyIf(() -> FixesConfig.fixLongPotionDuration)
+            .addCommonMixins("minecraft.packets.MixinS1DPacketEntityEffect_LongPotionDuration")
+            .addClientMixins("minecraft.network.MixinNetHandlerPlayClient_LongPotionDuration")
             .setPhase(Phase.EARLY)),
     FIX_LONG_TIMER_FORMAT(new MixinBuilder("Show Timers Longer Than An Hour As h:mm:ss")
             .addClientMixins("minecraft.gui.MixinStringUtils_LongTimer")
