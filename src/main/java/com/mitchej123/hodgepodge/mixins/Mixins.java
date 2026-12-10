@@ -828,6 +828,10 @@ public enum Mixins implements IMixins {
             .addClientMixins("minecraft.chat.MixinGuiNewChat_CompactChat")
             .setApplyIf(() -> TweaksConfig.compactChat)
             .setPhase(Phase.EARLY)),
+    PERSIST_COMMAND_HISTORY(new MixinBuilder("Sent messages and commands are persisted for each server/local sessions.")
+            .addClientMixins("minecraft.chat.MixinMinecraft_PersistCommandHistory")
+            .setApplyIf(() -> TweaksConfig.persistCommandHistory)
+            .setPhase(Phase.EARLY)),
     NETTY_PATCH(new MixinBuilder("Fix NPE in Netty's Bootstrap class")
             .addClientMixins("netty.MixinBootstrap")
             .setApplyIf(() -> FixesConfig.fixNettyNPE)
@@ -1066,6 +1070,10 @@ public enum Mixins implements IMixins {
     FIX_PLAYER_BLOCK_PLACEMENT_DISTANCE_CHECK(new MixinBuilder("Fix wrong block placement distance check")
             .addCommonMixins("minecraft.network.MixinNetHandlePlayServer_FixWrongBlockPlacementCheck")
             .setApplyIf(() -> FixesConfig.fixWrongBlockPlacementDistanceCheck)
+            .setPhase(Phase.EARLY)),
+    FIX_INSTANT_MINE_GHOST_BLOCKS(new MixinBuilder()
+            .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_FixInstantMineGhostBlock")
+            .setApplyIf(() -> FixesConfig.fixInstantMineGhostBlocks)
             .setPhase(Phase.EARLY)),
     MOVED_TOO_QUICKLY_THRESHOLD(new MixinBuilder("Override the 'moved too quickly' server-side speed check threshold")
             .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_DisableMovedTooQuickly")
