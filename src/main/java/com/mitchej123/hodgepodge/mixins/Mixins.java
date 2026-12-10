@@ -1280,6 +1280,19 @@ public enum Mixins implements IMixins {
             .addCommonMixins("memory.MixinFakePlayerFactory_FixLeak")
             .setApplyIf(() -> MemoryConfig.leaks.fixForgePlayerFactoryLeak)
             .setPhase(Phase.EARLY)),
+    PER_WORLD_DIFFICULTY(new MixinBuilder()
+            .addCommonMixins("minecraft.difficulty.MixinDedicatedServer",
+                    "minecraft.difficulty.MixinEntityPlayerMP",
+                    "minecraft.difficulty.MixinIntegratedServer",
+                    "minecraft.difficulty.MixinMinecraftServer",
+                    "minecraft.difficulty.MixinServerConfigurationManager",
+                    "minecraft.difficulty.MixinDerivedWorldInfo",
+                    "minecraft.difficulty.MixinWorldInfo",
+                    "minecraft.difficulty.MixinWorldSettings")
+            .addClientMixins("minecraft.difficulty.MixinGuiCreateWorld",
+                    "minecraft.difficulty.MixinGuiOptions")
+            .setApplyIf(() -> TweaksConfig.perWorldDifficulty)
+            .setPhase(Phase.EARLY)),
     INTERN_ASMDATATABLE_STRINGS(new MixinBuilder()
             .addCommonMixins(
                     "fml.MixinEnumHolder_Intern",
