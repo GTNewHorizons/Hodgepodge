@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -35,14 +36,15 @@ import com.google.common.base.Strings;
 import com.gtnewhorizon.gtnhlib.client.event.WorldDeletionEvent;
 import com.mitchej123.hodgepodge.config.ChatLimits;
 import com.mitchej123.hodgepodge.config.TweaksConfig;
+import com.mitchej123.hodgepodge.util.PathSanitizer;
 
 class CommandHistoryTest {
 
     private static final String WORLD_NAME = "Junit Test World";
     private static final String SERVER_NAME = "Junit Test Server";
-    private static final int LONG_NAME_LENGTH = 300;
+    private static final int LONG_NAME_LENGTH = PathSanitizer.MAX_NAME_BYTES + 1;
     private static final int HISTORY_LENGTH = 50;
-    private static final int OVERLY_LONG_HISTORY_LENGTH = 60;
+    private static final int OVERLY_LONG_HISTORY_LENGTH = HISTORY_LENGTH + 10;
 
     @TempDir
     Path dataDirectory;
@@ -103,6 +105,7 @@ class CommandHistoryTest {
 
     @Test
     void namesThatSanitizeAlikeGetDistinctFileNames() throws IOException {
+        assumeTrue(PathSanitizer.sanitizePortableFileName("a:b").equals(PathSanitizer.sanitizePortableFileName("a?b")));
         leaveServer("a:b");
         leaveServer("a?b");
         assertEquals(2L, serverHistoryFileCount());

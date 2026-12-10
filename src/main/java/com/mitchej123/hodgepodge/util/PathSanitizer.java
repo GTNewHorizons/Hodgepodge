@@ -82,6 +82,10 @@ public final class PathSanitizer {
      * never exceed. The game limits what a player types, but not what other tools or mods write.
      */
     public static final int MAX_NAME_BYTES = 255;
+    /**
+     * Marks the place where a part of a file name was not safe.
+     */
+    public static final String UNSAFE_PART_MARK = "-";
 
     /**
      * Replaces all illegal characters (including directory separators) for a file name from input with dashes.
@@ -90,7 +94,7 @@ public final class PathSanitizer {
      * @return A name that can be trusted to be safe for file reading/creation
      */
     public static String sanitizeFileName(String input) {
-        return ILLEGAL_FILE_NAME_CHARS.matcher(input).replaceAll("-").replace('\0', '-');
+        return ILLEGAL_FILE_NAME_CHARS.matcher(input).replaceAll(UNSAFE_PART_MARK).replace("\0", UNSAFE_PART_MARK);
     }
 
     /**
@@ -113,12 +117,12 @@ public final class PathSanitizer {
      */
     public static String sanitizePortableFileName(String input, String suffix) {
         String name = truncateBaseName(replaceNonPortableChars(input), replaceNonPortableChars(suffix));
-        name = WINDOWS_RESERVED_NAME.matcher(name).matches() ? truncateBaseName("-" + name, "") : name;
-        return TRAILING_SPACE_OR_DOT.matcher(name).replaceAll("-");
+        name = WINDOWS_RESERVED_NAME.matcher(name).matches() ? truncateBaseName(UNSAFE_PART_MARK + name, "") : name;
+        return TRAILING_SPACE_OR_DOT.matcher(name).replaceAll(UNSAFE_PART_MARK);
     }
 
     private static String replaceNonPortableChars(String text) {
-        return NON_PORTABLE_CHARS.matcher(UNICODE_SPACES.matcher(text).replaceAll(" ")).replaceAll("-");
+        return NON_PORTABLE_CHARS.matcher(UNICODE_SPACES.matcher(text).replaceAll(" ")).replaceAll(UNSAFE_PART_MARK);
     }
 
     private static String truncateBaseName(String name, String suffix) {
@@ -132,7 +136,7 @@ public final class PathSanitizer {
     }
 
     private static String markTrailingSpaces(String baseName) {
-        return TRAILING_SPACES.matcher(baseName).replaceFirst("-");
+        return TRAILING_SPACES.matcher(baseName).replaceFirst(UNSAFE_PART_MARK);
     }
 
     private static String truncateUtf8(String name, int maxBytes) {

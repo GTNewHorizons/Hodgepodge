@@ -35,7 +35,7 @@ class PathSanitizerTest {
     void longNameWithoutExtensionIsCut() {
         assertEquals(
                 Strings.repeat("a", PathSanitizer.MAX_NAME_BYTES),
-                PathSanitizer.sanitizePortableFileName(Strings.repeat("a", 300)));
+                PathSanitizer.sanitizePortableFileName(Strings.repeat("a", PathSanitizer.MAX_NAME_BYTES + 1)));
     }
 
     @Test
@@ -48,7 +48,7 @@ class PathSanitizerTest {
     void extensionLongerThanTheLimitIsCut() {
         assertEquals(
                 "a." + Strings.repeat("b", PathSanitizer.MAX_NAME_BYTES - "a.".length()),
-                PathSanitizer.sanitizePortableFileName("a." + Strings.repeat("b", 300)));
+                PathSanitizer.sanitizePortableFileName("a." + Strings.repeat("b", PathSanitizer.MAX_NAME_BYTES + 1)));
     }
 
     @Test
@@ -96,20 +96,22 @@ class PathSanitizerTest {
 
     @Test
     void trailingSpaceLeftByTheCutBecomesOneDash() {
-        final String keptStart = Strings.repeat("a", PathSanitizer.MAX_NAME_BYTES - "-.txt".length());
+        final String keptEnd = PathSanitizer.UNSAFE_PART_MARK + ".txt";
+        final String keptStart = Strings.repeat("a", PathSanitizer.MAX_NAME_BYTES - keptEnd.length());
         final String longName = keptStart + " " + Strings.repeat("b", 10) + ".txt";
-        assertEquals(keptStart + "-.txt", PathSanitizer.sanitizePortableFileName(longName));
+        assertEquals(keptStart + keptEnd, PathSanitizer.sanitizePortableFileName(longName));
     }
 
     @Test
     void suffixIsKeptOnALongName() {
-        final String fileName = PathSanitizer.sanitizePortableFileName(Strings.repeat("é", 300) + ".txt", SUFFIX);
+        final String fileName = PathSanitizer
+                .sanitizePortableFileName(Strings.repeat("é", PathSanitizer.MAX_NAME_BYTES) + ".txt", SUFFIX);
         assertTrue(fileName.endsWith(SUFFIX + ".txt"), fileName);
         assertTrue(fileName.getBytes(StandardCharsets.UTF_8).length <= PathSanitizer.MAX_NAME_BYTES, fileName);
     }
 
     @Test
     void trailingSpaceBeforeTheSuffixBecomesOneDash() {
-        assertEquals("foo--1a2b.txt", PathSanitizer.sanitizePortableFileName("foo .txt", SUFFIX));
+        assertEquals("foo-" + SUFFIX + ".txt", PathSanitizer.sanitizePortableFileName("foo .txt", SUFFIX));
     }
 }
