@@ -121,11 +121,8 @@ public final class CommandHistory {
     }
 
     static File historyFile(String kindDirectory, String name) {
-        return FileUtils.getFile(
-                Minecraft.getMinecraft().mcDataDir,
-                HISTORY_DIRECTORY,
-                kindDirectory,
-                distinctFileName(name));
+        return FileUtils
+                .getFile(Minecraft.getMinecraft().mcDataDir, HISTORY_DIRECTORY, kindDirectory, distinctFileName(name));
     }
 
     static String distinctFileName(String name) {
