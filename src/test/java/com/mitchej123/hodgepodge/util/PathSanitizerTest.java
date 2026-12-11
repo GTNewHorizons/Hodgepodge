@@ -60,6 +60,15 @@ class PathSanitizerTest {
     }
 
     @Test
+    void reservedNameWithAnOverlyLongExtensionIsMarkedAndFits() {
+        final String fileName = PathSanitizer
+                .sanitizePortableFileName("CON." + Strings.repeat("x", PathSanitizer.MAX_NAME_BYTES + 1));
+        assertTrue(fileName.startsWith(PathSanitizer.UNSAFE_PART_MARK), fileName);
+        assertTrue(fileName.getBytes(StandardCharsets.UTF_8).length <= PathSanitizer.MAX_NAME_BYTES, fileName);
+        assertEquals(fileName, PathSanitizer.sanitizePortableFileName(fileName));
+    }
+
+    @Test
     void trailingDotsBecomeDashes() {
         assertEquals("foo--", PathSanitizer.sanitizePortableFileName("foo.."));
     }
