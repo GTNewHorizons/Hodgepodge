@@ -127,11 +127,13 @@ public final class CommandHistory {
 
     private static String distinctFileName(String name) {
         final String plainName = name + HISTORY_FILE_EXTENSION;
-        if (PathSanitizer.sanitizePortableFileName(plainName).equals(plainName)) return plainName;
+        if (PathSanitizer.sanitizePortableFileName(name, HISTORY_FILE_EXTENSION).equals(plainName)) return plainName;
         final CRC32 crc = new CRC32();
         final byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
         crc.update(nameBytes, 0, nameBytes.length);
         // The hash prevents sanitized name collisions
-        return PathSanitizer.sanitizePortableFileName(plainName, String.format("-%04x", crc.getValue() & 0xFFFFL));
+        return PathSanitizer.sanitizePortableFileName(
+                name,
+                String.format("-%04x", crc.getValue() & 0xFFFFL) + HISTORY_FILE_EXTENSION);
     }
 }

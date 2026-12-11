@@ -11,7 +11,7 @@ import com.google.common.base.Strings;
 
 class PathSanitizerTest {
 
-    private static final String SUFFIX = "-1a2b";
+    private static final String EXTENSION = "-1a2b.txt";
 
     @Test
     void validNameIsUnchanged() {
@@ -112,15 +112,27 @@ class PathSanitizerTest {
     }
 
     @Test
-    void suffixIsKeptOnALongName() {
+    void extensionIsKeptOnALongBaseName() {
         final String fileName = PathSanitizer
-                .sanitizePortableFileName(Strings.repeat("é", PathSanitizer.MAX_NAME_BYTES) + ".txt", SUFFIX);
-        assertTrue(fileName.endsWith(SUFFIX + ".txt"), fileName);
+                .sanitizePortableFileName(Strings.repeat("é", PathSanitizer.MAX_NAME_BYTES), EXTENSION);
+        assertTrue(fileName.endsWith(EXTENSION), fileName);
         assertTrue(fileName.getBytes(StandardCharsets.UTF_8).length <= PathSanitizer.MAX_NAME_BYTES, fileName);
     }
 
     @Test
-    void trailingSpaceBeforeTheSuffixBecomesOneDash() {
-        assertEquals("foo-" + SUFFIX + ".txt", PathSanitizer.sanitizePortableFileName("foo .txt", SUFFIX));
+    void trailingSpaceBeforeTheGivenExtensionBecomesOneDash() {
+        assertEquals("foo-" + EXTENSION, PathSanitizer.sanitizePortableFileName("foo ", EXTENSION));
+    }
+
+    @Test
+    void baseNameWithADotIsCutBeforeTheGivenExtension() {
+        final String dottedStart = "a.";
+        final String cutBaseName = dottedStart
+                + Strings.repeat("b", PathSanitizer.MAX_NAME_BYTES - dottedStart.length() - EXTENSION.length());
+        assertEquals(
+                cutBaseName + EXTENSION,
+                PathSanitizer.sanitizePortableFileName(
+                        dottedStart + Strings.repeat("b", PathSanitizer.MAX_NAME_BYTES),
+                        EXTENSION));
     }
 }

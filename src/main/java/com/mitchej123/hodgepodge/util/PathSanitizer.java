@@ -104,20 +104,26 @@ public final class PathSanitizer {
      * @return A name that can be trusted to be safe for file reading/creation
      */
     public static String sanitizePortableFileName(String input) {
-        return sanitizePortableFileName(input, "");
+        final String name = replaceNonPortableChars(input);
+        final String baseName = FilenameUtils.removeExtension(name);
+        final String extension = name.substring(baseName.length());
+        return sanitizePortableFileName(baseName, extension);
     }
 
     /**
-     * Makes a file name from input safe on Linux, macOS, Windows and Android, with a suffix on its base name that a
-     * long name does not remove.
+     * Makes a file name from a base name and an extension safe on Linux, macOS, Windows and Android.
      *
-     * @param input  The untrusted file name
-     * @param suffix Kept at the end of the base name regardless of truncations
+     * @param baseName  The untrusted name without its extension
+     * @param extension Kept at the end of the name regardless of truncations
      * @return A name that can be trusted to be safe for file reading/creation
      */
-    public static String sanitizePortableFileName(String input, String suffix) {
-        String name = truncateBaseName(replaceNonPortableChars(input), replaceNonPortableChars(suffix));
-        name = WINDOWS_RESERVED_NAME.matcher(name).matches() ? truncateBaseName(UNSAFE_PART_MARK + name, "") : name;
+    public static String sanitizePortableFileName(String baseName, String extension) {
+        final String safeBaseName = replaceNonPortableChars(baseName);
+        final String safeExtension = replaceNonPortableChars(extension);
+        String name = truncateBaseName(safeBaseName, safeExtension);
+        name = WINDOWS_RESERVED_NAME.matcher(name).matches()
+                ? truncateBaseName(UNSAFE_PART_MARK + safeBaseName, safeExtension)
+                : name;
         return TRAILING_SPACE_OR_DOT.matcher(name).replaceAll(UNSAFE_PART_MARK);
     }
 
@@ -125,14 +131,11 @@ public final class PathSanitizer {
         return NON_PORTABLE_CHARS.matcher(UNICODE_SPACES.matcher(text).replaceAll(" ")).replaceAll(UNSAFE_PART_MARK);
     }
 
-    private static String truncateBaseName(String name, String suffix) {
-        final int extensionIndex = FilenameUtils.indexOfExtension(name);
-        final String baseName = markTrailingSpaces(
-                StringUtils.stripStart(extensionIndex < 0 ? name : name.substring(0, extensionIndex), " "));
-        final String keptEnd = suffix + (extensionIndex < 0 ? "" : name.substring(extensionIndex));
-        final int baseMaxBytes = MAX_NAME_BYTES - keptEnd.getBytes(StandardCharsets.UTF_8).length;
-        if (baseMaxBytes < 0) return truncateUtf8(baseName + keptEnd, MAX_NAME_BYTES);
-        return markTrailingSpaces(truncateUtf8(baseName, baseMaxBytes)) + keptEnd;
+    private static String truncateBaseName(String baseName, String extension) {
+        final String keptBaseName = markTrailingSpaces(StringUtils.stripStart(baseName, " "));
+        final int baseMaxBytes = MAX_NAME_BYTES - extension.getBytes(StandardCharsets.UTF_8).length;
+        if (baseMaxBytes < 0) return truncateUtf8(keptBaseName + extension, MAX_NAME_BYTES);
+        return markTrailingSpaces(truncateUtf8(keptBaseName, baseMaxBytes)) + extension;
     }
 
     private static String markTrailingSpaces(String baseName) {
