@@ -23,6 +23,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiIngame;
 import net.minecraft.client.gui.GuiNewChat;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.world.World;
 import net.minecraftforge.event.world.WorldEvent;
@@ -120,12 +121,26 @@ class CommandHistoryTest {
     }
 
     @Test
-    void overlyLongHistoryFileRestoresOnlyTheLastMessages() throws Exception {
+    void loadedHistoryHasOnlyTheLastMessagesOfTheFile() throws Exception {
         final List<String> messages = overlyLongHistory();
         writeHistoryFile(utf8Lines(messages));
+        sentMessages.add("previous message");
         joinLocalWorld();
         loadWorld();
         assertEquals(lastMessages(messages), sentMessages);
+    }
+
+    @Test
+    void dimensionChangeKeepsTheHistory() throws Exception {
+        final List<String> fileMessages = Collections.singletonList("message from the file");
+        writeHistoryFile(utf8Lines(fileMessages));
+        sentMessages.addAll(fileMessages);
+        sentMessages.add("message of the session");
+        final List<String> history = new ArrayList<>(sentMessages);
+        joinLocalWorld();
+        minecraft.theWorld = mock(WorldClient.class);
+        loadWorld();
+        assertEquals(history, sentMessages);
     }
 
     @Test
