@@ -400,6 +400,13 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> SpeedupsConfig.speedupVanillaFurnace)
             .addRequiredMod(TargetedMod.GTNHLIB)
             .setPhase(Phase.EARLY)),
+    SPEEDUP_CRAFTING_RECIPE_LOOKUP(new MixinBuilder("Cache last crafting recipe per grid and batch grid updates")
+            .addCommonMixins(
+                    "minecraft.inventory.MixinCraftingManager_RecipeCache",
+                    "minecraft.inventory.MixinInventoryCrafting_RecipeCache",
+                    "minecraft.inventory.MixinSlotCrafting_BatchUpdate")
+            .setApplyIf(() -> SpeedupsConfig.speedupCraftingRecipeLookup)
+            .setPhase(Phase.EARLY)),
     FIX_FUEL_OVERFLOW(new MixinBuilder("Fix vanilla furnace fuel overflow")
             .addCommonMixins("minecraft.block.MixinTileEntityFurnace_FixFuelOverflow")
             .setApplyIf(() -> FixesConfig.fixFuelOverflow)
