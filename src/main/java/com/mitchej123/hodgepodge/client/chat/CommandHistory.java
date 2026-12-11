@@ -131,7 +131,7 @@ public final class CommandHistory {
         final CRC32 crc = new CRC32();
         final byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
         crc.update(nameBytes, 0, nameBytes.length);
-        // The hash prevents sanitized name collisions
+        // The hash restores some of the entropy lost to sanitization
         return PathSanitizer.sanitizePortableFileName(
                 name,
                 String.format("-%04x", crc.getValue() & 0xFFFFL) + HISTORY_FILE_EXTENSION);
