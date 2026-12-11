@@ -6,10 +6,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.zip.CRC32;
 
 import net.minecraft.client.Minecraft;
@@ -36,11 +33,16 @@ import cpw.mods.fml.relauncher.Side;
 @EventBusSubscriber(side = Side.CLIENT)
 public final class CommandHistory {
 
-    private static final String LOCAL_DATA_DIRECTORY = "localdata";
-    private static final String HISTORY_DIRECTORY = "command_history";
-    private static final String LOCAL_DIRECTORY = "local";
-    private static final String SERVER_DIRECTORY = "server";
-    private static final String HISTORY_FILE_EXTENSION = ".txt";
+    public static final String HISTORY_DIRECTORY = "localdata/command_history";
+    public static final String LOCAL_DIRECTORY = "local";
+    public static final String SERVER_DIRECTORY = "server";
+    public static final String HISTORY_FILE_EXTENSION = ".txt";
+    /**
+     * In some cases with --server option, server data is not set. This is FML's default name.
+     *
+     * @see cpw.mods.fml.client.FMLClientHandler#connectToServerAtStartup(String, int)
+     */
+    public static final String COMMAND_LINE_SERVER_NAME = "Command Line";
 
     private CommandHistory() {}
 
@@ -56,6 +58,7 @@ public final class CommandHistory {
      * Restores the history when the client joins a local world or a server.
      */
     @SubscribeEvent
+    @SuppressWarnings({ "UnstableApiUsage", "BlockingMethodInNonBlockingContext" })
     public static void onWorldLoad(WorldEvent.Load event) {
         // Not a world of the client: the integrated server also loads its own worlds.
         if (!event.world.isRemote) return;
@@ -64,7 +67,16 @@ public final class CommandHistory {
         if (minecraft.theWorld != null) return;
         final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
         sentMessages.clear();
-        findHistoryFile(minecraft).ifPresent((File file) -> sentMessages.addAll(load(file)));
+        final File file = currentHistoryFile();
+        if (!file.isFile()) return;
+        final int maxMessageLength = ChatLimits.sentMessageLength();
+        try (BufferedReader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
+            final EvictingQueue<String> lastLines = EvictingQueue.create(TweaksConfig.commandHistoryLength);
+            reader.lines().filter((String line) -> line.length() <= maxMessageLength).forEach(lastLines::add);
+            sentMessages.addAll(lastLines);
+        } catch (IOException | UncheckedIOException e) {
+            Common.log.warn("Could not load the command history file {}", file, e);
+        }
     }
 
     /**
@@ -78,7 +90,12 @@ public final class CommandHistory {
         final List<String> sentMessages = minecraft.ingameGUI.getChatGUI().getSentMessages();
         final int first = Math.max(0, sentMessages.size() - TweaksConfig.commandHistoryLength);
         final List<String> kept = sentMessages.subList(first, sentMessages.size());
-        findHistoryFile(minecraft).ifPresent((File file) -> save(file, kept));
+        final File file = currentHistoryFile();
+        try {
+            FileUtils.writeLines(file, StandardCharsets.UTF_8.name(), kept);
+        } catch (IOException e) {
+            Common.log.warn("Could not save the command history file {}", file, e);
+        }
     }
 
     /**
@@ -86,7 +103,7 @@ public final class CommandHistory {
      */
     @SubscribeEvent
     public static void onWorldDeletion(WorldDeletionEvent event) {
-        final File historyFile = localHistoryFile(Minecraft.getMinecraft(), event.worldName);
+        final File historyFile = historyFile(LOCAL_DIRECTORY, event.worldName);
         if (!historyFile.isFile()) return;
         try {
             FileUtils.forceDelete(historyFile);
@@ -95,61 +112,28 @@ public final class CommandHistory {
         }
     }
 
-    private static Optional<File> findHistoryFile(Minecraft minecraft) {
-        final IntegratedServer integratedServer = minecraft.getIntegratedServer();
-        if (integratedServer != null) return Optional.of(localHistoryFile(minecraft, integratedServer.getFolderName()));
+    private static File currentHistoryFile() {
+        final Minecraft minecraft = Minecraft.getMinecraft();
+        final IntegratedServer server = minecraft.getIntegratedServer();
+        if (server != null) return historyFile(LOCAL_DIRECTORY, server.getFolderName());
         final ServerData serverData = minecraft.func_147104_D();
-        if (serverData != null) return Optional.of(serverHistoryFile(minecraft, serverData.serverName));
-        return Optional.empty();
+        return historyFile(SERVER_DIRECTORY, serverData == null ? COMMAND_LINE_SERVER_NAME : serverData.serverName);
     }
 
-    private static File localHistoryFile(Minecraft minecraft, String worldFolderName) {
-        return historyFile(minecraft, LOCAL_DIRECTORY, worldFolderName);
+    private static File historyFile(String kindDirectory, String name) {
+        return FileUtils
+                .getFile(Minecraft.getMinecraft().mcDataDir, HISTORY_DIRECTORY, kindDirectory, distinctFileName(name));
     }
 
-    private static File serverHistoryFile(Minecraft minecraft, String serverName) {
-        return historyFile(minecraft, SERVER_DIRECTORY, serverName);
-    }
-
-    private static File historyFile(Minecraft minecraft, String kindDirectory, String baseName) {
-        return FileUtils.getFile(
-                minecraft.mcDataDir,
-                LOCAL_DATA_DIRECTORY,
-                HISTORY_DIRECTORY,
-                kindDirectory,
-                // shortHash prevents sanitized name collisions
-                PathSanitizer.sanitizePortableFileName(baseName + "-" + shortHash(baseName) + HISTORY_FILE_EXTENSION));
-    }
-
-    /**
-     * Gives a short hexadecimal hash of a text.
-     */
-    private static String shortHash(String text) {
+    private static String distinctFileName(String name) {
+        final String plainName = name + HISTORY_FILE_EXTENSION;
+        if (PathSanitizer.sanitizePortableFileName(name, HISTORY_FILE_EXTENSION).equals(plainName)) return plainName;
         final CRC32 crc = new CRC32();
-        final byte[] textBytes = text.getBytes(StandardCharsets.UTF_8);
-        crc.update(textBytes, 0, textBytes.length);
-        return String.format("%04x", crc.getValue() & 0xFFFFL);
-    }
-
-    @SuppressWarnings({ "UnstableApiUsage", "BlockingMethodInNonBlockingContext" })
-    private static List<String> load(File historyFile) {
-        if (!historyFile.isFile()) return Collections.emptyList();
-        final int maxMessageLength = ChatLimits.sentMessageLength();
-        try (BufferedReader reader = Files.newBufferedReader(historyFile.toPath(), StandardCharsets.UTF_8)) {
-            final EvictingQueue<String> lastLines = EvictingQueue.create(TweaksConfig.commandHistoryLength);
-            reader.lines().filter((String line) -> line.length() <= maxMessageLength).forEach(lastLines::add);
-            return new ArrayList<>(lastLines);
-        } catch (IOException | UncheckedIOException e) {
-            Common.log.warn("Could not load the command history file {}", historyFile, e);
-            return Collections.emptyList();
-        }
-    }
-
-    private static void save(File historyFile, List<String> commandList) {
-        try {
-            FileUtils.writeLines(historyFile, StandardCharsets.UTF_8.name(), commandList);
-        } catch (IOException e) {
-            Common.log.warn("Could not save the command history file {}", historyFile, e);
-        }
+        final byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
+        crc.update(nameBytes, 0, nameBytes.length);
+        // The hash restores some of the entropy lost to sanitization
+        return PathSanitizer.sanitizePortableFileName(
+                name,
+                String.format("-%04x", crc.getValue() & 0xFFFFL) + HISTORY_FILE_EXTENSION);
     }
 }
