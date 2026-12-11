@@ -763,7 +763,8 @@ public enum Mixins implements IMixins {
     VALIDATE_PACKET_ENCODING_BEFORE_SENDING(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.packets.MixinDataWatcher",
-                    "minecraft.packets.MixinS3FPacketCustomPayload_Validation")
+                    "minecraft.packets.MixinS3FPacketCustomPayload_Validation",
+                    "fml.MixinNetworkDispatcher_Validation")
             .setApplyIf(() -> FixesConfig.validatePacketEncodingBeforeSending)
             .setPhase(Phase.EARLY)),
     FIX_FLUID_CONTAINER_REGISTRY_KEY(new MixinBuilder("Fix Forge fluid container registry key")
