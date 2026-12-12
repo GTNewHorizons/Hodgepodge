@@ -2011,6 +2011,12 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixExtraUtilitiesDrumEatingCells)
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
             .setPhase(Phase.LATE)),
+    FIX_EXTRA_UTILITIES_DRUM_FLUID_COLOR(
+            new MixinBuilder("Fix Extra Utilities drums caching tinted fluid colors per icon")
+                    .addClientMixins("extrautilities.MixinLiquidColorRegistry")
+                    .setApplyIf(() -> FixesConfig.fixExtraUtilitiesDrumFluidColor)
+                    .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
+                    .setPhase(Phase.LATE)),
     LOCALIZE_EXTRA_UTILITIES_NEI_TITLES(new MixinBuilder("Localize Extra Utilities NEI recipe handler titles")
             .addClientMixins("extrautilities.MixinExuNeiHandlerTitles")
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
