@@ -37,6 +37,8 @@ public abstract class MixinGuiScrollingList_ScrollList implements IScrollList {
     private int selectedIndex;
     @Shadow(remap = false)
     private long lastClickTime;
+    @Shadow(remap = false)
+    private int field_27261_r;
 
     @Unique
     private final ScrollListInput.State hodgepodge$state = new ScrollListInput.State();
@@ -105,7 +107,7 @@ public abstract class MixinGuiScrollingList_ScrollList implements IScrollList {
     @Override
     public boolean hodgepodge$clickElement(int x, int y) {
         if (x < left || x > left + listWidth - 7) return true;
-        int headerHeight = getContentHeight() - getSize() * slotHeight;
+        int headerHeight = field_27261_r;
         int offset = y - top - headerHeight + (int) scrollDistance - 4;
         int row = offset / slotHeight;
         if (row >= 0 && offset >= 0 && row < getSize()) {
