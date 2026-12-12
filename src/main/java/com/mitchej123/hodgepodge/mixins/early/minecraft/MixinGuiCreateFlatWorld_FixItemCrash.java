@@ -18,14 +18,13 @@ public class MixinGuiCreateFlatWorld_FixItemCrash {
     /**
      * Setting a layer with no registered ItemBlock produces an NPE. Need to bypass and set name.
      */
-    @ModifyVariable(method = "drawSlot", at = @At(value = "STORE"), name = "itemstack")
+    @ModifyVariable(method = "drawSlot", at = @At(value = "STORE"), ordinal = 0)
     private ItemStack hodgepodge$nullIfMissingItemBlock(ItemStack itemstack) {
         return itemstack != null && itemstack.getItem() == null ? null : itemstack;
     }
 
-    @ModifyVariable(method = "drawSlot", at = @At(value = "STORE"), name = "s")
-    private String hodgepodge$fixMissingItemBlockLabel(String s,
-            @Local(name = "flatlayerinfo") FlatLayerInfo flatlayerinfo) {
+    @ModifyVariable(method = "drawSlot", at = @At(value = "STORE"), ordinal = 0)
+    private String hodgepodge$fixMissingItemBlockLabel(String s, @Local(ordinal = 0) FlatLayerInfo flatlayerinfo) {
         Block block = flatlayerinfo.func_151536_b();
         if (block == Blocks.air || Item.getItemFromBlock(block) != null) {
             return s;
