@@ -449,6 +449,7 @@ public enum Mixins implements IMixins {
             .setPhase(Phase.EARLY)),
     ENLARGE_POTION_ARRAY(new MixinBuilder("Make the Potion array larger")
             .addCommonMixins("minecraft.MixinPotion")
+            .addExcludedMod(TargetedMod.ENDLESSIDS)
             .setApplyIf(() -> FixesConfig.enlargePotionArray)
             .setPhase(Phase.EARLY)),
     FIX_POTION_LIMIT(new MixinBuilder()
@@ -1308,6 +1309,10 @@ public enum Mixins implements IMixins {
     FURNACE_SAVE_ITEM_BURN_TIME_TO_NBT(new MixinBuilder()
             .addCommonMixins("minecraft.MixinFurnaceSaveItemBurnTimeToNBT")
             .setApplyIf(() -> FixesConfig.furnaceSaveItemBurnTimeToNBT)
+            .setPhase(Phase.EARLY)),
+    DISABLE_PARTICLE_COLLISIONS(new MixinBuilder("Disable collisions for all EntityFX particles for performance")
+            .addClientMixins("minecraft.MixinEntityFX_DisableCollisions")
+            .setApplyIf(() -> TweaksConfig.disableParticleCollisions)
             .setPhase(Phase.EARLY)),
     TRACK_INCOMING_PACKETS(new MixinBuilder("Track incoming packets for /packetstats")
             .addClientMixins("debug.MixinNetworkManager_TrackIncomingPackets")
