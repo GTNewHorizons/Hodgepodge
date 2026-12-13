@@ -640,6 +640,10 @@ public enum Mixins implements IMixins {
                     "minecraft.storage.MixinAnvilChunkLoader_PopulationState")
             .setApplyIf(() -> FixesConfig.trackChunkPopulationState)
             .setPhase(Phase.EARLY)),
+    TRACK_CHUNK_POPULATION_WRITES(new MixinBuilder("Report writes of populations into chunks that already have all their blocks")
+            .addCommonMixins("minecraft.world.chunk.MixinChunk_TrackPopulationWrites")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState && FixesConfig.trackChunkPopulationWrites)
+            .setPhase(Phase.EARLY)),
     THREADED_WORLDDATA_SAVING(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.storage.MixinMapStorage_threadedIO",

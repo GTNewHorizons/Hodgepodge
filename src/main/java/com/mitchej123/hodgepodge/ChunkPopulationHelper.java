@@ -15,6 +15,29 @@ import com.mitchej123.hodgepodge.mixins.interfaces.ChunkPopulationState;
  */
 public class ChunkPopulationHelper {
 
+    /**
+     * Called for block changes of a running population in chunks that are already finished, which happens when a
+     * feature reaches beyond the chunks its population owns. Called on the server thread during the population, right
+     * before the block is changed, at least once per chunk and population, possibly more often. Listeners must not load
+     * chunks.
+     */
+    public interface FinishedChunkWriteListener {
+
+        void onWrite(Chunk chunk);
+    }
+
+    /**
+     * Requires {@code trackChunkPopulationState} and {@code trackChunkPopulationWrites}, otherwise no writes are
+     * reported.
+     */
+    public static void addFinishedChunkWriteListener(FinishedChunkWriteListener listener) {
+        PopulationState.finishedChunkWriteListeners.add(listener);
+    }
+
+    public static void removeFinishedChunkWriteListener(FinishedChunkWriteListener listener) {
+        PopulationState.finishedChunkWriteListeners.remove(listener);
+    }
+
     /** Whether chunk is fully populated. */
     public static boolean isFinished(Chunk chunk) {
         if (!FixesConfig.trackChunkPopulationState || !(chunk instanceof ChunkPopulationState)) {

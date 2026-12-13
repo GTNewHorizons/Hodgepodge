@@ -1,9 +1,14 @@
 package com.mitchej123.hodgepodge.mixins.hooks;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.mitchej123.hodgepodge.ChunkPopulationHelper;
 import com.mitchej123.hodgepodge.mixins.interfaces.ChunkPopulationState;
 
 /**
@@ -28,13 +33,53 @@ public final class PopulationState {
 
     public static final String NBT_TAG = "HodgepodgePopulations";
 
+    public static final List<ChunkPopulationHelper.FinishedChunkWriteListener> finishedChunkWriteListeners = new CopyOnWriteArrayList<>();
+
+    /** populations run on the server thread, nested ones included, checked first by the write hooks */
+    public static int populationDepth = 0;
+    @Nullable
+    private static World populationWorld = null;
+    /** a feature writes many blocks into the same chunk in a row */
+    @Nullable
+    private static Chunk lastReportedChunk = null;
+
     private PopulationState() {}
 
     public static boolean isFinished(Chunk chunk) {
         return (getState(chunk) & ALL_POPULATIONS) == ALL_POPULATIONS;
     }
 
-    // load
+    public static void onPopulationStart(World world) {
+        populationDepth++;
+        if (populationDepth == 1) {
+            populationWorld = world;
+            lastReportedChunk = null;
+        }
+    }
+
+    public static void onPopulationEnd() {
+        populationDepth--;
+        if (populationDepth == 0) {
+            populationWorld = null;
+            lastReportedChunk = null;
+        }
+    }
+
+    /**
+     * A population only writes into chunks that aren't finished yet, its own 2x2 included, unless a feature reaches
+     * further. Those writes can change chunks that other mods already read. Only call while {@link #populationDepth}
+     * isn't 0.
+     */
+    public static void onBlockWrite(Chunk chunk) {
+        if (chunk == lastReportedChunk || chunk.worldObj != populationWorld || !isFinished(chunk)) {
+            return;
+        }
+
+        lastReportedChunk = chunk;
+        for (ChunkPopulationHelper.FinishedChunkWriteListener listener : finishedChunkWriteListeners) {
+            listener.onWrite(chunk);
+        }
+    }
 
     /**
      * Call once the chunk was added to the loaded chunks, before it triggers populations. Null for neighbors that

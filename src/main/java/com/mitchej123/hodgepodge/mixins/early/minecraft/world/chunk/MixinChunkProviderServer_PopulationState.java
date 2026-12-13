@@ -31,12 +31,14 @@ public class MixinChunkProviderServer_PopulationState {
         }
 
         PopulationState.setState(chunk, PopulationState.getState(chunk) | PopulationState.POPULATING);
+        PopulationState.onPopulationStart(chunk.worldObj);
         boolean succeeded = false;
         try {
             original.call(provider, x, z);
             // still unpopulated if the population was deferred
             succeeded = chunk.isTerrainPopulated;
         } finally {
+            PopulationState.onPopulationEnd();
             PopulationState.setState(chunk, PopulationState.getState(chunk) & ~PopulationState.POPULATING);
             // if the population threw or was deferred, its bits are left to the repair on load
             if (succeeded) {
