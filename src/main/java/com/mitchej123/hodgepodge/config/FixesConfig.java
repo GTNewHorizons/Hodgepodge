@@ -435,6 +435,11 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixWrongBlockPlacementDistanceCheck;
 
+    @Config.Comment("Fix ghost blocks when breaking blocks instantly")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixInstantMineGhostBlocks;
+
     @Config.Comment({ "Override the server-side 'moved too quickly' speed check threshold.",
             "Vanilla value is 100.0 (squared distance per tick, i.e. 10 blocks/tick in a single axis).",
             "Increase this if fast-movement items like GraviChestplate + ThaumicBoots trigger the check.",
