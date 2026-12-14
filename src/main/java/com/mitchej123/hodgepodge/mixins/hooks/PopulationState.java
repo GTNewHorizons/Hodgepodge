@@ -9,6 +9,7 @@ import net.minecraft.world.chunk.Chunk;
 import org.jetbrains.annotations.Nullable;
 
 import com.mitchej123.hodgepodge.ChunkPopulationHelper;
+import com.mitchej123.hodgepodge.Common;
 import com.mitchej123.hodgepodge.mixins.interfaces.ChunkPopulationState;
 
 /**
@@ -77,7 +78,17 @@ public final class PopulationState {
 
         lastReportedChunk = chunk;
         for (ChunkPopulationHelper.FinishedChunkWriteListener listener : finishedChunkWriteListeners) {
-            listener.onWrite(chunk);
+            // an exception would abort the population halfway, after the chunk was already marked populated
+            try {
+                listener.onWrite(chunk);
+            } catch (RuntimeException e) {
+                Common.log.error(
+                        "Finished chunk write listener {} failed for chunk [{}, {}]",
+                        listener,
+                        chunk.xPosition,
+                        chunk.zPosition,
+                        e);
+            }
         }
     }
 
