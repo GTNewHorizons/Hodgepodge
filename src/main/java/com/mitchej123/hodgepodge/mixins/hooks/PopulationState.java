@@ -116,8 +116,14 @@ public final class PopulationState {
     }
 
     private static void add(@Nullable Chunk chunk, int bits) {
-        if (chunk != null) {
-            setState(chunk, getState(chunk) | bits);
+        if (chunk == null) {
+            return;
+        }
+
+        final int state = getState(chunk);
+        if ((state | bits) != state) {
+            setState(chunk, state | bits);
+            chunk.setChunkModified();
         }
     }
 
