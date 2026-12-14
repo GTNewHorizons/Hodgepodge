@@ -1328,6 +1328,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.entity.MixinEntityItemFrame_FixDupe")
             .setApplyIf(() -> FixesConfig.fixItemFrameDupe)
             .setPhase(Phase.EARLY)),
+    FIX_RAIL_DUPE(new MixinBuilder("Fix vanilla rail duplication.")
+            .addCommonMixins("minecraft.block.MixinBlockRailBase_FixDupe")
+            .setApplyIf(() -> FixesConfig.fixRailDupe)
+            .setPhase(Phase.EARLY)),
     FIX_ENTITY_NAME_LOCALIZATION(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.entity.MixinEntity_TranslateNameComponent",
