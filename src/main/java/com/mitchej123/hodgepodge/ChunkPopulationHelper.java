@@ -38,9 +38,13 @@ public class ChunkPopulationHelper {
         PopulationState.finishedChunkWriteListeners.remove(listener);
     }
 
-    /** Whether chunk is fully populated. */
+    /**
+     * Whether chunk is fully populated. Client chunks aren't tracked, they count as finished once received, the server
+     * only sends populated chunks.
+     */
     public static boolean isFinished(Chunk chunk) {
-        if (!FixesConfig.trackChunkPopulationState || !(chunk instanceof ChunkPopulationState)) {
+        if (!FixesConfig.trackChunkPopulationState || chunk.worldObj.isRemote
+                || !(chunk instanceof ChunkPopulationState)) {
             return chunk.isTerrainPopulated;
         }
         return PopulationState.isFinished(chunk);
