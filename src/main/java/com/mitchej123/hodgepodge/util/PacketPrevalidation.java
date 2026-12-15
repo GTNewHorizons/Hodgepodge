@@ -38,4 +38,13 @@ public final class PacketPrevalidation {
             validationError("String longer than " + maxLen, StringUtils.substring(value, 0, maxLen));
         }
     }
+
+    /**
+     * Checks a custom payload against the limit of {@link net.minecraft.network.play.client.C17PacketCustomPayload}.
+     */
+    public static void validateClientPayload(String channel, int size) {
+        if (size >= 32767) {
+            validationError("Payload of " + size + " bytes sent to the server, needs to be below 32767", channel);
+        }
+    }
 }
