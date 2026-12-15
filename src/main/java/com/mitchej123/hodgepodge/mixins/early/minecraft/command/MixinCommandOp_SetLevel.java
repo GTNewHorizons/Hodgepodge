@@ -8,6 +8,7 @@ import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.server.CommandOp;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.network.rcon.RConConsoleSource;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.management.ServerConfigurationManager;
 import net.minecraft.server.management.UserListOpsEntry;
@@ -31,9 +32,12 @@ public abstract class MixinCommandOp_SetLevel extends CommandBase {
         if ((args.length != 2 && args.length != 3) || args[0].isEmpty() || !"set".equalsIgnoreCase(args[1])) {
             return;
         }
+        if (!canCommandSenderUseCommand(sender)) {
+            throw new CommandException("commands.generic.permission");
+        }
 
         MinecraftServer server = MinecraftServer.getServer();
-        int maxLevel = hodgepodge$getMaxOpLevel(server);
+        int maxLevel = hodgepodge$getMaxOpLevel(server, sender);
         if (maxLevel < 1) {
             throw new CommandException("commands.hodgepodge.op.set.disabled");
         }
@@ -65,8 +69,13 @@ public abstract class MixinCommandOp_SetLevel extends CommandBase {
     @Inject(method = "addTabCompletionOptions", at = @At("HEAD"), cancellable = true)
     private void hodgepodge$completeSet(ICommandSender sender, String[] args,
             CallbackInfoReturnable<List<String>> cir) {
+        if (!canCommandSenderUseCommand(sender)) {
+            cir.setReturnValue(null);
+            return;
+        }
+
         MinecraftServer server = MinecraftServer.getServer();
-        int maxLevel = hodgepodge$getMaxOpLevel(server);
+        int maxLevel = hodgepodge$getMaxOpLevel(server, sender);
         if (maxLevel < 1) {
             return;
         }
@@ -88,7 +97,10 @@ public abstract class MixinCommandOp_SetLevel extends CommandBase {
     }
 
     @Unique
-    private static int hodgepodge$getMaxOpLevel(MinecraftServer server) {
+    private static int hodgepodge$getMaxOpLevel(MinecraftServer server, ICommandSender sender) {
+        if (sender == server || sender == RConConsoleSource.instance) {
+            return 4;
+        }
         return Math.min(4, server.getOpPermissionLevel());
     }
 }
