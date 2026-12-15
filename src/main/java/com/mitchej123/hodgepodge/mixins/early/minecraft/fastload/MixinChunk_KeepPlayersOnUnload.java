@@ -14,10 +14,10 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 /**
- * A teleported player stays registered in its old chunk until its next entity tick, and that tick only runs
- * once all chunks within 32 blocks of the new position are loaded. With throttled chunk generation this can take
- * several ticks. If the old chunk unloads in the meantime, vanilla unloads the player along with the chunk's other
- * entities. The player is removed from the world's entity list, never ticks again, and so is never sent any chunks.
+ * A teleported player stays registered in its old chunk until its next entity tick, and that tick only runs once all
+ * chunks within 32 blocks of the new position are loaded. With throttled chunk generation this can take several ticks.
+ * If the old chunk unloads in the meantime, vanilla unloads the player along with the chunk's other entities. The
+ * player is removed from the world's entity list, never ticks again, and so is never sent any chunks.
  * <p>
  * Fix: Players are removed from the chunk's entity lists before they are passed to {@code World.unloadEntities}, so
  * they stay in the world. Players are never saved with a chunk, so nothing is lost by dropping them from it. Removing
