@@ -126,8 +126,7 @@ public class MixinGuiModList extends GuiScreen {
 
     @WrapOperation(
             method = "initGui",
-            at = @At(value = "NEW", target = "cpw/mods/fml/client/GuiSlotModList"),
-            remap = false)
+            at = @At(value = "NEW", target = "cpw/mods/fml/client/GuiSlotModList", remap = false))
     private GuiSlotModList hodgepodge$wrapNewGuiSlotModList(GuiModList parent, ArrayList<ModContainer> mods,
             int listWidth, Operation<GuiSlotModList> original) {
         int originalHeight = parent.height;
