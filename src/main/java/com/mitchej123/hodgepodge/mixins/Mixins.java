@@ -38,6 +38,12 @@ public enum Mixins implements IMixins {
             .addClientMixins("minecraft.sound.MixinMusicTicker")
             .setApplyIf(() -> TweaksConfig.configurableMusicDelay)
             .setPhase(Phase.EARLY)),
+    FIX_CAPE_PHYSICS(new MixinBuilder("Limit cape swing and stop capes resetting at high speed")
+            .addClientMixins(
+                    "minecraft.entity.player.MixinEntityPlayer_CapeResetDistance",
+                    "minecraft.render.MixinRenderPlayer_CapeSwing")
+            .setApplyIf(() -> TweaksConfig.fixCapePhysics)
+            .setPhase(Phase.EARLY)),
     SIGN_INPUT_IGNORES_FORMAT_CODES(new MixinBuilder("Sign input counts visible chars only")
             .addClientMixins(
                     "minecraft.gui.MixinGuiEditSign",
@@ -478,6 +484,13 @@ public enum Mixins implements IMixins {
                     "minecraft.network.NetworkManagerAccessor")
             .setApplyIf(() -> FixesConfig.fixBogusIntegratedServerNPEs)
             .setPhase(Phase.EARLY)),
+    FIX_FML_SHARED_CHANNEL_SEND_FAILURES(new MixinBuilder("Stop a failed send on an FML mod channel from kicking the next player to use it")
+            .addCommonMixins(
+                    "fml.MixinFMLChannelSends_SendFailures",
+                    "fml.MixinFMLProxyPacket_SendFailures",
+                    "fml.MixinFMLEmbeddedChannel_SendFailures")
+            .setApplyIf(() -> FixesConfig.fixFMLSharedChannelSendFailures)
+            .setPhase(Phase.EARLY)),
     FIX_LAG_ON_INVENTORY_SYNC(new MixinBuilder("Fix inventory sync lag")
             .addCommonMixins("minecraft.inventory.MixinInventoryCrafting")
             .setApplyIf(() -> FixesConfig.fixInventorySyncLag)
@@ -750,7 +763,8 @@ public enum Mixins implements IMixins {
     VALIDATE_PACKET_ENCODING_BEFORE_SENDING(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.packets.MixinDataWatcher",
-                    "minecraft.packets.MixinS3FPacketCustomPayload_Validation")
+                    "minecraft.packets.MixinS3FPacketCustomPayload_Validation",
+                    "fml.MixinNetworkDispatcher_Validation")
             .setApplyIf(() -> FixesConfig.validatePacketEncodingBeforeSending)
             .setPhase(Phase.EARLY)),
     FIX_FLUID_CONTAINER_REGISTRY_KEY(new MixinBuilder("Fix Forge fluid container registry key")
@@ -807,6 +821,10 @@ public enum Mixins implements IMixins {
     COMPACT_CHAT(new MixinBuilder()
             .addClientMixins("minecraft.chat.MixinGuiNewChat_CompactChat")
             .setApplyIf(() -> TweaksConfig.compactChat)
+            .setPhase(Phase.EARLY)),
+    PERSIST_COMMAND_HISTORY(new MixinBuilder("Sent messages and commands are persisted for each server/local sessions.")
+            .addClientMixins("minecraft.chat.MixinMinecraft_PersistCommandHistory")
+            .setApplyIf(() -> TweaksConfig.persistCommandHistory)
             .setPhase(Phase.EARLY)),
     NETTY_PATCH(new MixinBuilder("Fix NPE in Netty's Bootstrap class")
             .addClientMixins("netty.MixinBootstrap")
@@ -1047,6 +1065,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.network.MixinNetHandlePlayServer_FixWrongBlockPlacementCheck")
             .setApplyIf(() -> FixesConfig.fixWrongBlockPlacementDistanceCheck)
             .setPhase(Phase.EARLY)),
+    FIX_INSTANT_MINE_GHOST_BLOCKS(new MixinBuilder()
+            .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_FixInstantMineGhostBlock")
+            .setApplyIf(() -> FixesConfig.fixInstantMineGhostBlocks)
+            .setPhase(Phase.EARLY)),
     MOVED_TOO_QUICKLY_THRESHOLD(new MixinBuilder("Override the 'moved too quickly' server-side speed check threshold")
             .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_DisableMovedTooQuickly")
             .setApplyIf(() -> FixesConfig.movedTooQuicklyThreshold > 100.0D)
@@ -1072,6 +1094,17 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.world.MixinWorld_FastItemPhysics")
             .setApplyIf(() -> SpeedupsConfig.fastItemEntityPhysics)
             .addExcludedMod(TargetedMod.FALSETWEAKS)
+            .setPhase(Phase.EARLY)),
+    MERGE_MOB_DROPS(new MixinBuilder()
+            .addCommonMixins(
+                    "minecraft.entity.MixinEntity_MergeMobDrops",
+                    "minecraft.entity.MixinEntityLivingBase_MergeMobDrops",
+                    "minecraft.entity.AccessorEntity_ForgeData")
+            .setApplyIf(() -> SpeedupsConfig.optimizeMobDrops)
+            .setPhase(Phase.EARLY)),
+    SPLIT_OVERSIZE_MOB_DROPS(new MixinBuilder()
+            .addCommonMixins("minecraft.entity.MixinEntity_SplitOversizedDrops")
+            .setApplyIf(() -> FixesConfig.splitOversizeMobDrops)
             .setPhase(Phase.EARLY)),
     CULL_DISTANT_ITEM_FRAME_CONTENTS(new MixinBuilder("Skip rendering distant item frames and their contents")
             .addClientMixins("minecraft.render.MixinRenderItemFrame_CullDistantContents")
@@ -1311,7 +1344,7 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.witherSkeletonSpecialName)
             .setPhase(Phase.EARLY)),
     FML_QUERY_SCREEN_FPS(new MixinBuilder()
-            .addCommonMixins("minecraft.client.MixinMinecraft_FMLQueryFPS")
+            .addClientMixins("minecraft.client.MixinMinecraft_FMLQueryFPS")
             .setApplyIf(() -> FixesConfig.raiseMissingItemsFPS)
             .setPhase(Phase.EARLY)),
     FIX_BLOCK_HIT_DELAY(new MixinBuilder()
@@ -1573,6 +1606,10 @@ public enum Mixins implements IMixins {
     DISABLE_MODDED_CHUNK_POPULATION(new MixinBuilder("Disable all other mod chunk population (e.g. Natura clouds")
             .addCommonMixins("minecraft.world.chunk.MixinChunkProviderServer_DisableModGeneration")
             .setApplyIf(() -> TweaksConfig.disableModdedChunkPopulation)
+            .setPhase(Phase.EARLY)),
+    DISABLE_EXTREME_HILLS_EMERALD_ORE(new MixinBuilder("Disable emerald ore generation in Extreme Hills")
+            .addCommonMixins("minecraft.world.MixinBiomeGenHills_DisableEmeraldOre")
+            .setApplyIf(() -> TweaksConfig.disableExtremeHillsEmeraldOre)
             .setPhase(Phase.EARLY)),
 
     // Railcraft Anchors
@@ -1975,6 +2012,12 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixExtraUtilitiesDrumEatingCells)
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
             .setPhase(Phase.LATE)),
+    FIX_EXTRA_UTILITIES_DRUM_FLUID_COLOR(
+            new MixinBuilder("Fix Extra Utilities drums caching tinted fluid colors per icon")
+                    .addClientMixins("extrautilities.MixinLiquidColorRegistry")
+                    .setApplyIf(() -> FixesConfig.fixExtraUtilitiesDrumFluidColor)
+                    .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
+                    .setPhase(Phase.LATE)),
     LOCALIZE_EXTRA_UTILITIES_NEI_TITLES(new MixinBuilder("Localize Extra Utilities NEI recipe handler titles")
             .addClientMixins("extrautilities.MixinExuNeiHandlerTitles")
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
@@ -2005,8 +2048,13 @@ public enum Mixins implements IMixins {
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
             .setPhase(Phase.LATE)),
     FIX_FILING_CABINET_DUPE(new MixinBuilder("Caps hotkey'd stacks to their maximum stack size in filing cabinets")
-            .addCommonMixins("extrautilities.MixinContainerFilingCabinet")
+            .addCommonMixins("extrautilities.MixinContainerFilingCabinetDupe")
             .setApplyIf(() -> FixesConfig.fixExtraUtilitiesFilingCabinetDupe)
+            .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
+            .setPhase(Phase.LATE)),
+    FIX_FILING_CABINET_VOIDING(new MixinBuilder("Fixes shift clicking items from filing cabinets voiding what was left down to a stack")
+            .addCommonMixins("extrautilities.MixinContainerFilingCabinetShiftClick")
+            .setApplyIf(() -> FixesConfig.fixExtraUtilitiesFilingCabinetShiftClick)
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
             .setPhase(Phase.LATE)),
     FIX_FILTER_DUPE(new MixinBuilder("Prevent hotkeying other items onto item filters while they are open")

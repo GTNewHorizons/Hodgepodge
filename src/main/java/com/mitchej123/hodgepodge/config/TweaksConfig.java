@@ -77,6 +77,11 @@ public class TweaksConfig {
     @Config.DefaultInt(300)
     public static int musicDelayMaxSeconds;
 
+    @Config.Comment("Stops capes from flipping over the player when moving fast and from resetting when teleporting short distances")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixCapePhysics;
+
     @Config.Comment("Specify default LAN port to open an integrated server on. Set to 0 to always open the server on an automatically allocated port.")
     @Config.RangeInt(min = 0, max = 65535)
     @Config.DefaultInt(25565)
@@ -170,6 +175,17 @@ public class TweaksConfig {
     @Config.Comment("Allows you to send longer chat messages, up to 256 characters, instead of 100 in vanilla.")
     @Config.DefaultBoolean(true)
     public static boolean longerSentMessages;
+
+    @Config.Comment("Sent messages and commands are persisted for each world sessions.")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean persistCommandHistory;
+
+    @Config.Comment("Maximum number of commands to persist in history.")
+    @Config.RangeInt(min = 1, max = 32767)
+    @Config.DefaultInt(50)
+    @Config.RequiresMcRestart
+    public static int commandHistoryLength;
 
     @Config.Comment("Adds pick block functionality to survival mode")
     @Config.DefaultBoolean(true)
@@ -521,6 +537,10 @@ public class TweaksConfig {
     @Config.Comment("Disable all extra mod chunk population for new generated chunks (e.g. Natura's clouds)")
     @Config.DefaultBoolean(false)
     public static boolean disableModdedChunkPopulation;
+
+    @Config.Comment("Disable emerald ore generation in Extreme Hills biomes")
+    @Config.DefaultBoolean(false)
+    public static boolean disableExtremeHillsEmeraldOre;
 
     @Config.Comment("Avoids droping items on container close, and instead places them in the player inventory. (Inspired from EFR)")
     @Config.DefaultBoolean(true)
