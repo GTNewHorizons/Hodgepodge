@@ -56,6 +56,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixChatWrappedColors;
 
+    @Config.Comment("Fix text fields cutting off pasted or typed text when replacing a selection made with Ctrl+A or Shift+Home")
+    @Config.DefaultBoolean(true)
+    public static boolean fixTextFieldSelectionReplaceLength;
+
     @Config.Comment("Fix /say, /tell, /me losing formatting after the first word")
     @Config.DefaultBoolean(true)
     public static boolean fixCommandFormattingLoss;
