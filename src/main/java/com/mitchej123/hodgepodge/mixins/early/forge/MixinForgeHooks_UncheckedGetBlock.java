@@ -26,6 +26,6 @@ public class MixinForgeHooks_UncheckedGetBlock {
                 MathHelper.floor_double(bb.maxZ))) {
             return mY;
         }
-        return Integer.MAX_VALUE; // Prevents entering the getBLook() loop
+        return Integer.MAX_VALUE; // Prevents entering the getBLock() loop
     }
 }
