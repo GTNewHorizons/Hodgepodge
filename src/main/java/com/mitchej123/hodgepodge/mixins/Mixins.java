@@ -865,6 +865,10 @@ public enum Mixins implements IMixins {
                     "minecraft.storage.MixinAnvilChunkLoader_FastChunkWrite")
             .setApplyIf(() -> SpeedupsConfig.speedupChunkCompression)
             .setPhase(Phase.EARLY)),
+    SPEEDUP_SESSION_LOCK_CHECK(new MixinBuilder("On world save, check session.lock once per tick instead of once per saved chunk")
+            .addCommonMixins("minecraft.storage.MixinAnvilChunkLoader_SessionLockCheck")
+            .setApplyIf(() -> SpeedupsConfig.speedupSessionLockCheck)
+            .setPhase(Phase.EARLY)),
     AUTOSAVE_INTERVAL(new MixinBuilder("Sets the auto save interval in ticks")
             .addCommonMixins("minecraft.server.MixinMinecraftServer_AutoSaveInterval")
             .setApplyIf(() -> TweaksConfig.autoSaveInterval != 900)
@@ -1050,7 +1054,8 @@ public enum Mixins implements IMixins {
                     "minecraft.fastload.MixinMinecraftServer_TickStart",
                     "minecraft.fastload.MixinChunkProviderServer_DeferPopulation",
                     "minecraft.fastload.MixinPlayerManager_ThrottleChunkGen",
-                    "minecraft.fastload.MixinChunk_SendWithoutPopulation")
+                    "minecraft.fastload.MixinChunk_SendWithoutPopulation",
+                    "minecraft.fastload.MixinChunk_KeepPlayersOnUnload")
             .setApplyIf(() -> SpeedupsConfig.throttleChunkGeneration)
             .setPhase(Phase.EARLY)),
     FAST_CHUNK_SENDING(new MixinBuilder("Removes hard caps on chunk sending speed")
