@@ -379,6 +379,10 @@ public enum Mixins implements IMixins {
                     "minecraft.world.MixinVillageCollection")
             .setApplyIf(() -> FixesConfig.fixVillageUncheckedGetBlock)
             .setPhase(Phase.EARLY)),
+    FORGE_HOOKS_UNCHECKED_GET_BLOCK(new MixinBuilder("Fix ForgeHooks unchecked getBlock")
+            .addCommonMixins("forge.MixinForgeHooks_UncheckedGetBlock")
+            .setApplyIf(() -> FixesConfig.fixFullBoundingBoxLadderUncheckedGetBlock)
+            .setPhase(Phase.EARLY)),
     FORGE_HOOKS_URL_FIX(new MixinBuilder("Fix forge URL hooks")
             .addCommonMixins("forge.MixinForgeHooks")
             .setApplyIf(() -> FixesConfig.fixUrlDetection)
