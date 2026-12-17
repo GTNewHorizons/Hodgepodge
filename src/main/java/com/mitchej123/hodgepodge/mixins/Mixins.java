@@ -810,6 +810,10 @@ public enum Mixins implements IMixins {
                     "minecraft.gui.MixinGuiTextField_FixColorScroll")
             .setApplyIf(() -> FixesConfig.fixChatWrappedColors)
             .setPhase(Phase.EARLY)),
+    FIX_TEXTFIELD_SELECTION_REPLACE_LENGTH(new MixinBuilder("Fix text fields cutting off text that replaces a backwards selection")
+            .addClientMixins("minecraft.gui.MixinGuiTextField_FixWriteLength")
+            .setApplyIf(() -> FixesConfig.fixTextFieldSelectionReplaceLength)
+            .setPhase(Phase.EARLY)),
     FIX_COMMAND_FORMATTING_LOSS(new MixinBuilder("Fix /say, /tell, /me losing formatting after first word")
             .addCommonMixins("minecraft.command.MixinCommandBase_JoinArgs")
             .setApplyIf(() -> FixesConfig.fixCommandFormattingLoss)
