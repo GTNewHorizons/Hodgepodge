@@ -303,6 +303,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixUrlDetection;
 
+    @Config.Comment("Fixes full bounding box ladder unchecked getBlock() calls")
+    @Config.DefaultBoolean(true)
+    public static boolean fixFullBoundingBoxLadderUncheckedGetBlock;
+
     @Config.Comment("Fixes various unchecked vanilla getBlock() methods")
     @Config.DefaultBoolean(true)
     public static boolean fixVanillaUnprotectedGetBlock;
