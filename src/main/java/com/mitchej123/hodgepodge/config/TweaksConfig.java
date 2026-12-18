@@ -28,6 +28,10 @@ public class TweaksConfig {
     @Config.DefaultBoolean(false)
     public static boolean addTimeGet;
 
+    @Config.Comment("Adds /op <player> set [level]. Players are capped by the server's OP level. The console and RCON can set up to level 4.")
+    @Config.DefaultBoolean(true)
+    public static boolean addOpSetLevel;
+
     @Config.Comment("Add a debug message in the chat when toggling vanilla debug options")
     @Config.DefaultBoolean(true)
     public static boolean addToggleDebugMessage;
