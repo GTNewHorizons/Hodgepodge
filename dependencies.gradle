@@ -82,6 +82,8 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.mockito:mockito-core:5.+")
     testRuntimeOnly("it.unimi.dsi:fastutil:8.5.18")
+    // Lets tests load the Minecraft client class
+    testRuntimeOnly("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209") { transitive = false }
 }
 
 // Replace when RFG support deobfuscation from notch mappings
