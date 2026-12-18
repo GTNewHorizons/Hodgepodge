@@ -71,6 +71,11 @@ public class SpeedupsConfig {
     @Config.DefaultBoolean(true)
     public static boolean speedupVanillaFurnace;
 
+    @Config.Comment("Cache the last matched crafting recipe per crafting grid and do one recipe lookup per craft "
+            + "instead of one per consumed ingredient")
+    @Config.DefaultBoolean(true)
+    public static boolean speedupCraftingRecipeLookup;
+
     @Config.Comment("Sets TCP_NODELAY to true, reducing network latency in multiplayer. Works on server as well as client. From makamys/CoreTweaks")
     @Config.DefaultBoolean(true)
     public static boolean tcpNoDelay;
