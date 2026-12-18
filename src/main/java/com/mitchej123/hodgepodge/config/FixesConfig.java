@@ -230,6 +230,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixPlayerSkinFetching;
 
+    @Config.Comment("Cache the local player's skin texture profile to disk by UUID so skins and capes still load offline from assets/skins")
+    @Config.DefaultBoolean(true)
+    public static boolean cacheLocalPlayerSkinProfile;
+
     @Config.Comment("Preserve the order of quads in terrain pass 1")
     @Config.DefaultBoolean(true)
     public static boolean fixPreserveQuadOrder;

@@ -764,6 +764,11 @@ public enum Mixins implements IMixins {
                     "minecraft.render.MixinThreadDownloadImageData")
             .setApplyIf(() -> FixesConfig.fixPlayerSkinFetching)
             .setPhase(Phase.EARLY)),
+    CACHE_LOCAL_PLAYER_SKIN_PROFILE(
+            new MixinBuilder("Cache the local player's skin profile properties to disk for offline use")
+                    .addClientMixins("minecraft.client.MixinSkinManager_CacheLocalProfile")
+                    .setApplyIf(() -> FixesConfig.cacheLocalPlayerSkinProfile)
+                    .setPhase(Phase.EARLY)),
     VALIDATE_PACKET_ENCODING_BEFORE_SENDING(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.packets.MixinDataWatcher",
