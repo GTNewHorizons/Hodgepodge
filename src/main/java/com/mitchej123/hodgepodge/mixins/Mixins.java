@@ -452,6 +452,15 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.world.MixinWorldProvider_FixResetRainAndThunder")
             .setApplyIf(() -> FixesConfig.fixResetRainAndThunder)
             .setPhase(Phase.EARLY)),
+    FIX_CLIENT_SKYLIGHT_SUBTRACTED(new MixinBuilder()
+            .addClientMixins("minecraft.client.MixinWorldClient_UpdateSkylightSubtracted")
+            .setApplyIf(() -> FixesConfig.fixClientSkylightSubtracted)
+            .setPhase(Phase.EARLY)),
+    FIX_THUNDER_SYNC(new MixinBuilder()
+            .addCommonMixins("minecraft.server.MixinServerConfigurationManager_FixThunderSync")
+            .addClientMixins("minecraft.network.MixinNetHandlerPlayClient_SyncThundering")
+            .setApplyIf(() -> FixesConfig.fixThunderSync)
+            .setPhase(Phase.EARLY)),
     FIX_EATING_STACKED_STEW(new MixinBuilder("Stacked Mushroom Stew Eating Fix")
             .addCommonMixins("minecraft.item.MixinItemSoup")
             .setApplyIf(() -> FixesConfig.fixEatingStackedStew)
