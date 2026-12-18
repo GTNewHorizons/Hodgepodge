@@ -379,6 +379,10 @@ public enum Mixins implements IMixins {
                     "minecraft.world.MixinVillageCollection")
             .setApplyIf(() -> FixesConfig.fixVillageUncheckedGetBlock)
             .setPhase(Phase.EARLY)),
+    FORGE_HOOKS_UNCHECKED_GET_BLOCK(new MixinBuilder("Fix ForgeHooks unchecked getBlock")
+            .addCommonMixins("forge.MixinForgeHooks_UncheckedGetBlock")
+            .setApplyIf(() -> FixesConfig.fixFullBoundingBoxLadderUncheckedGetBlock)
+            .setPhase(Phase.EARLY)),
     FORGE_HOOKS_URL_FIX(new MixinBuilder("Fix forge URL hooks")
             .addCommonMixins("forge.MixinForgeHooks")
             .setApplyIf(() -> FixesConfig.fixUrlDetection)
@@ -763,7 +767,8 @@ public enum Mixins implements IMixins {
     VALIDATE_PACKET_ENCODING_BEFORE_SENDING(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.packets.MixinDataWatcher",
-                    "minecraft.packets.MixinS3FPacketCustomPayload_Validation")
+                    "minecraft.packets.MixinS3FPacketCustomPayload_Validation",
+                    "fml.MixinNetworkDispatcher_Validation")
             .setApplyIf(() -> FixesConfig.validatePacketEncodingBeforeSending)
             .setPhase(Phase.EARLY)),
     FIX_FLUID_CONTAINER_REGISTRY_KEY(new MixinBuilder("Fix Forge fluid container registry key")
@@ -808,6 +813,10 @@ public enum Mixins implements IMixins {
                     "minecraft.chat.MixinGuiNewChat_FixColorWrapping",
                     "minecraft.gui.MixinGuiTextField_FixColorScroll")
             .setApplyIf(() -> FixesConfig.fixChatWrappedColors)
+            .setPhase(Phase.EARLY)),
+    FIX_TEXTFIELD_SELECTION_REPLACE_LENGTH(new MixinBuilder("Fix text fields cutting off text that replaces a backwards selection")
+            .addClientMixins("minecraft.gui.MixinGuiTextField_FixWriteLength")
+            .setApplyIf(() -> FixesConfig.fixTextFieldSelectionReplaceLength)
             .setPhase(Phase.EARLY)),
     FIX_COMMAND_FORMATTING_LOSS(new MixinBuilder("Fix /say, /tell, /me losing formatting after first word")
             .addCommonMixins("minecraft.command.MixinCommandBase_JoinArgs")
@@ -859,6 +868,10 @@ public enum Mixins implements IMixins {
                     "minecraft.storage.MixinRegionFile_FastChunkCompression",
                     "minecraft.storage.MixinAnvilChunkLoader_FastChunkWrite")
             .setApplyIf(() -> SpeedupsConfig.speedupChunkCompression)
+            .setPhase(Phase.EARLY)),
+    SPEEDUP_SESSION_LOCK_CHECK(new MixinBuilder("On world save, check session.lock once per tick instead of once per saved chunk")
+            .addCommonMixins("minecraft.storage.MixinAnvilChunkLoader_SessionLockCheck")
+            .setApplyIf(() -> SpeedupsConfig.speedupSessionLockCheck)
             .setPhase(Phase.EARLY)),
     AUTOSAVE_INTERVAL(new MixinBuilder("Sets the auto save interval in ticks")
             .addCommonMixins("minecraft.server.MixinMinecraftServer_AutoSaveInterval")
@@ -1045,7 +1058,8 @@ public enum Mixins implements IMixins {
                     "minecraft.fastload.MixinMinecraftServer_TickStart",
                     "minecraft.fastload.MixinChunkProviderServer_DeferPopulation",
                     "minecraft.fastload.MixinPlayerManager_ThrottleChunkGen",
-                    "minecraft.fastload.MixinChunk_SendWithoutPopulation")
+                    "minecraft.fastload.MixinChunk_SendWithoutPopulation",
+                    "minecraft.fastload.MixinChunk_KeepPlayersOnUnload")
             .setApplyIf(() -> SpeedupsConfig.throttleChunkGeneration)
             .setPhase(Phase.EARLY)),
     FAST_CHUNK_SENDING(new MixinBuilder("Removes hard caps on chunk sending speed")
@@ -2041,9 +2055,19 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixExtraUtilitiesFluidRetrievalNode)
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
             .setPhase(Phase.LATE)),
+    FIX_FILING_CABINET_RENDERING(new MixinBuilder("Fix Filing Cabinet rendering of enchanted items")
+            .addClientMixins("extrautilities.MixinGuiFilingCabinet")
+            .setApplyIf(() -> FixesConfig.fixExtraUtilitiesFilingCabinetEnchantedRendering)
+            .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
+            .setPhase(Phase.LATE)),
     FIX_FILING_CABINET_DUPE(new MixinBuilder("Caps hotkey'd stacks to their maximum stack size in filing cabinets")
-            .addCommonMixins("extrautilities.MixinContainerFilingCabinet")
+            .addCommonMixins("extrautilities.MixinContainerFilingCabinetDupe")
             .setApplyIf(() -> FixesConfig.fixExtraUtilitiesFilingCabinetDupe)
+            .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
+            .setPhase(Phase.LATE)),
+    FIX_FILING_CABINET_VOIDING(new MixinBuilder("Fixes shift clicking items from filing cabinets voiding what was left down to a stack")
+            .addCommonMixins("extrautilities.MixinContainerFilingCabinetShiftClick")
+            .setApplyIf(() -> FixesConfig.fixExtraUtilitiesFilingCabinetShiftClick)
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
             .setPhase(Phase.LATE)),
     FIX_FILTER_DUPE(new MixinBuilder("Prevent hotkeying other items onto item filters while they are open")

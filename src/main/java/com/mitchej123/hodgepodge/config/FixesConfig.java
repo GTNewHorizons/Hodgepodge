@@ -56,6 +56,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixChatWrappedColors;
 
+    @Config.Comment("Fix text fields cutting off pasted or typed text when replacing a selection made with Ctrl+A or Shift+Home")
+    @Config.DefaultBoolean(true)
+    public static boolean fixTextFieldSelectionReplaceLength;
+
     @Config.Comment("Fix /say, /tell, /me losing formatting after the first word")
     @Config.DefaultBoolean(true)
     public static boolean fixCommandFormattingLoss;
@@ -298,6 +302,10 @@ public class FixesConfig {
     @Config.Comment("Fix URISyntaxException in forge.")
     @Config.DefaultBoolean(true)
     public static boolean fixUrlDetection;
+
+    @Config.Comment("Fixes full bounding box ladder unchecked getBlock() calls")
+    @Config.DefaultBoolean(true)
+    public static boolean fixFullBoundingBoxLadderUncheckedGetBlock;
 
     @Config.Comment("Fixes various unchecked vanilla getBlock() methods")
     @Config.DefaultBoolean(true)
@@ -819,9 +827,17 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesFluidRetrievalNode;
 
+    @Config.Comment("Fix Filing Cabinet rendering of enchanted items")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesFilingCabinetEnchantedRendering;
+
     @Config.Comment("Caps hotkey'd stacks to their maximum stack size in filing cabinets")
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesFilingCabinetDupe;
+
+    @Config.Comment("Fixes shift clicking items from filing cabinets voiding what was left down to a stack")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesFilingCabinetShiftClick;
 
     @Config.Comment("Prevent hotkeying other items onto item filters while they are open")
     @Config.DefaultBoolean(true)
