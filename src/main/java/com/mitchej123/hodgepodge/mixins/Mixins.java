@@ -347,7 +347,10 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> SpeedupsConfig.preventLoadingChunksWhenLiquidsFlow)
             .setPhase(Phase.EARLY)),
     PREVENT_LOADING_CHUNKS_WHEN_PATH_FINDING(new MixinBuilder()
-            .addCommonMixins("minecraft.chunkloading.pathfinding.MixinPathNavigate")
+            .addCommonMixins(
+                    "minecraft.chunkloading.pathfinding.MixinWorld_Pathfinding",
+                    "minecraft.chunkloading.pathfinding.MixinPathFinder",
+                    "minecraft.chunkloading.pathfinding.MixinPathNavigate")
             .setApplyIf(() -> SpeedupsConfig.preventLoadingChunksWhenPathfinding)
             .setPhase(Phase.EARLY)),
     SPEEDUP_CHUNK_PROVIDER_CLIENT(new MixinBuilder("Speed up ChunkProviderClient")
