@@ -16,6 +16,7 @@ dependencies {
 
     compileOnly("com.gtnewhorizons.retrofuturabootstrap:RetroFuturaBootstrap:1.0.16") { transitive = false }
     compileOnly("com.mitchej123:supernova:0.0.2:api") { transitive = false }
+    compileOnly("com.falsepattern:chunkapi-mc1.7.10:0.8.3:dev") { transitive = false }
 
     transformedMod("com.github.GTNewHorizons:NotEnoughItems:2.8.163-GTNH:dev") // force a more up-to-date NEI version
     transformedModCompileOnly("com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-999-GTNH")

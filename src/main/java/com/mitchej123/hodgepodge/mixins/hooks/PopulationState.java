@@ -3,8 +3,10 @@ package com.mitchej123.hodgepodge.mixins.hooks;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraftforge.common.util.Constants;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -136,6 +138,23 @@ public final class PopulationState {
             setState(chunk, state | bits);
             chunk.setChunkModified();
         }
+    }
+
+    /** writes into the chunk's level tag, the same tag with and without ChunkAPI */
+    public static void writeToNBT(Chunk chunk, NBTTagCompound levelTag) {
+        levelTag.setByte(NBT_TAG, (byte) (getState(chunk) & ALL_POPULATIONS));
+    }
+
+    /** reads from the chunk's level tag, needs {@code isTerrainPopulated} to be read already */
+    public static void readFromNBT(Chunk chunk, NBTTagCompound levelTag) {
+        // saved before populations were tracked, a populated chunk counts as finished
+        final int state;
+        if (levelTag.hasKey(NBT_TAG, Constants.NBT.TAG_BYTE)) {
+            state = levelTag.getByte(NBT_TAG);
+        } else {
+            state = chunk.isTerrainPopulated ? ALL_POPULATIONS : 0;
+        }
+        setState(chunk, state);
     }
 
     public static int getState(Chunk chunk) {
