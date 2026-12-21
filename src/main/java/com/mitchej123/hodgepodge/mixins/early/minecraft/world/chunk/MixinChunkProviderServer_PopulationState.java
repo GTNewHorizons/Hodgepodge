@@ -16,16 +16,19 @@ import com.mitchej123.hodgepodge.mixins.hooks.PopulationState;
 import com.mitchej123.hodgepodge.util.ChunkPosUtil;
 
 @Mixin(ChunkProviderServer.class)
-public class MixinChunkProviderServer_PopulationState {
+public abstract class MixinChunkProviderServer_PopulationState {
 
     @Shadow
     public LongHashMap loadedChunkHashMap;
 
+    @Shadow
+    public abstract Chunk provideChunk(int x, int z);
+
     @WrapMethod(method = "populate")
     private void hodgepodge$updatePopulationState(IChunkProvider provider, int x, int z, Operation<Void> original) {
-        // populate does nothing for unloaded or populated chunks
-        final Chunk chunk = (Chunk) loadedChunkHashMap.getValueByKey(ChunkPosUtil.toLong(x, z));
-        if (chunk == null || chunk.isTerrainPopulated) {
+        // populate loads the chunk the same way first and does nothing for populated chunks
+        final Chunk chunk = provideChunk(x, z);
+        if (chunk.isTerrainPopulated) {
             original.call(provider, x, z);
             return;
         }
