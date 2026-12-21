@@ -3,6 +3,7 @@ package com.mitchej123.hodgepodge.mixins.early.minecraft.world.chunk;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraft.world.gen.ChunkProviderServer;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.mitchej123.hodgepodge.mixins.hooks.PopulationState;
 import com.mitchej123.hodgepodge.mixins.interfaces.ChunkPopulationState;
+import com.mitchej123.hodgepodge.util.ChunkPosUtil;
 
 @Mixin(Chunk.class)
 public abstract class MixinChunk_PopulationState implements ChunkPopulationState {
@@ -56,10 +58,14 @@ public abstract class MixinChunk_PopulationState implements ChunkPopulationState
     @Unique
     @Nullable
     private Chunk hodgepodge$getLoadedChunk(int offsetX, int offsetZ) {
-        // provideChunk only returns the loaded chunk here, it doesn't load or generate
         final IChunkProvider provider = this.worldObj.getChunkProvider();
         final int chunkX = this.xPosition + offsetX;
         final int chunkZ = this.zPosition + offsetZ;
+        if (provider instanceof ChunkProviderServer) {
+            return (Chunk) ((ChunkProviderServer) provider).loadedChunkHashMap
+                    .getValueByKey(ChunkPosUtil.toLong(chunkX, chunkZ));
+        }
+        // provideChunk only returns the loaded chunk here, it doesn't load or generate
         return provider.chunkExists(chunkX, chunkZ) ? provider.provideChunk(chunkX, chunkZ) : null;
     }
 
