@@ -74,6 +74,9 @@ public final class PopulationState {
      * isn't 0.
      */
     public static void onBlockWrite(Chunk chunk) {
+        if (finishedChunkWriteListeners.isEmpty()) {
+            return;
+        }
         if (chunk == lastReportedChunk || chunk.worldObj != populationWorld || !isFinished(chunk)) {
             return;
         }
