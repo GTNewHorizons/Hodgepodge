@@ -49,6 +49,7 @@ public abstract class MixinWorldServer_SimulationDistanceThermosFix extends Worl
      * Cache whether the current chunk is outside of simulation distance or not
      */
 
+    @Dynamic
     @WrapOperation(
             method = "func_147456_g",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/WorldServer;chunkExists(II)Z"),
