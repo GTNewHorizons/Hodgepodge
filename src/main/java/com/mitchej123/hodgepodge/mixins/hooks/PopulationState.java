@@ -77,6 +77,7 @@ public final class PopulationState {
         if (finishedChunkWriteListeners.isEmpty()) {
             return;
         }
+        // the client thread also gets here in singleplayer, the world check keeps its chunks out
         if (chunk == lastReportedChunk || chunk.worldObj != populationWorld || !isFinished(chunk)) {
             return;
         }
