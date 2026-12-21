@@ -49,12 +49,16 @@ public class FixesConfig {
     public static boolean fixForgeOptionalInterfaceSignature;
 
     @Config.Comment("Do not flip bottom face textures (1.8+ behavior, see MC-47811)")
-    @Config.DefaultBoolean(false)
+    @Config.DefaultBoolean(true)
     public static boolean fixBottomFaceUV;
 
     @Config.Comment("Fix wrapped chat lines missing colors")
     @Config.DefaultBoolean(true)
     public static boolean fixChatWrappedColors;
+
+    @Config.Comment("Fix text fields cutting off pasted or typed text when replacing a selection made with Ctrl+A or Shift+Home")
+    @Config.DefaultBoolean(true)
+    public static boolean fixTextFieldSelectionReplaceLength;
 
     @Config.Comment("Fix /say, /tell, /me losing formatting after the first word")
     @Config.DefaultBoolean(true)
@@ -298,6 +302,10 @@ public class FixesConfig {
     @Config.Comment("Fix URISyntaxException in forge.")
     @Config.DefaultBoolean(true)
     public static boolean fixUrlDetection;
+
+    @Config.Comment("Fixes full bounding box ladder unchecked getBlock() calls")
+    @Config.DefaultBoolean(true)
+    public static boolean fixFullBoundingBoxLadderUncheckedGetBlock;
 
     @Config.Comment("Fixes various unchecked vanilla getBlock() methods")
     @Config.DefaultBoolean(true)

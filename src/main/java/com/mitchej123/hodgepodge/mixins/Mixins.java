@@ -217,7 +217,10 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixFenceConnections)
             .setPhase(Phase.EARLY)),
     FIX_BOTTOM_FACE_UV(new MixinBuilder()
-            .addClientMixins("minecraft.render.MixinRenderBlocks_FaceYNegUV")
+            .addClientMixins(
+                    "minecraft.render.MixinRenderBlocks_FaceYNegUV",
+                    "minecraft.render.MixinTessellator_BottomFaces",
+                    "minecraft.render.MixinTessellator_FlushBottomFaces")
             .addExcludedMod(TargetedMod.FALSETWEAKS_LT_433)
             .setApplyIf(() -> FixesConfig.fixBottomFaceUV)
             .setPhase(Phase.EARLY)),
@@ -378,6 +381,10 @@ public enum Mixins implements IMixins {
                     "minecraft.world.MixinVillage",
                     "minecraft.world.MixinVillageCollection")
             .setApplyIf(() -> FixesConfig.fixVillageUncheckedGetBlock)
+            .setPhase(Phase.EARLY)),
+    FORGE_HOOKS_UNCHECKED_GET_BLOCK(new MixinBuilder("Fix ForgeHooks unchecked getBlock")
+            .addCommonMixins("forge.MixinForgeHooks_UncheckedGetBlock")
+            .setApplyIf(() -> FixesConfig.fixFullBoundingBoxLadderUncheckedGetBlock)
             .setPhase(Phase.EARLY)),
     FORGE_HOOKS_URL_FIX(new MixinBuilder("Fix forge URL hooks")
             .addCommonMixins("forge.MixinForgeHooks")
@@ -810,6 +817,10 @@ public enum Mixins implements IMixins {
                     "minecraft.gui.MixinGuiTextField_FixColorScroll")
             .setApplyIf(() -> FixesConfig.fixChatWrappedColors)
             .setPhase(Phase.EARLY)),
+    FIX_TEXTFIELD_SELECTION_REPLACE_LENGTH(new MixinBuilder("Fix text fields cutting off text that replaces a backwards selection")
+            .addClientMixins("minecraft.gui.MixinGuiTextField_FixWriteLength")
+            .setApplyIf(() -> FixesConfig.fixTextFieldSelectionReplaceLength)
+            .setPhase(Phase.EARLY)),
     FIX_COMMAND_FORMATTING_LOSS(new MixinBuilder("Fix /say, /tell, /me losing formatting after first word")
             .addCommonMixins("minecraft.command.MixinCommandBase_JoinArgs")
             .setApplyIf(() -> FixesConfig.fixCommandFormattingLoss)
@@ -1050,7 +1061,8 @@ public enum Mixins implements IMixins {
                     "minecraft.fastload.MixinMinecraftServer_TickStart",
                     "minecraft.fastload.MixinChunkProviderServer_DeferPopulation",
                     "minecraft.fastload.MixinPlayerManager_ThrottleChunkGen",
-                    "minecraft.fastload.MixinChunk_SendWithoutPopulation")
+                    "minecraft.fastload.MixinChunk_SendWithoutPopulation",
+                    "minecraft.fastload.MixinChunk_KeepPlayersOnUnload")
             .setApplyIf(() -> SpeedupsConfig.throttleChunkGeneration)
             .setPhase(Phase.EARLY)),
     FAST_CHUNK_SENDING(new MixinBuilder("Removes hard caps on chunk sending speed")
