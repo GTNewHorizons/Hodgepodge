@@ -101,6 +101,21 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixItemFrameDupe;
 
+    @Config.Comment("Close open containers before players are saved on logout or server stop, before a dead player's items are dropped and when changing dimension")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixContainerClosing;
+
+    @Config.Comment("Remove stacks with a size of 0 or less from the player inventory and cursor after clicks and don't accept them in item frames")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean removeEmptyStacks;
+
+    @Config.Comment("Prevent players from picking up item entities that are already removed")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixDeadItemPickup;
+
     @Config.Comment("Fix deleting stack when eating mushroom stew")
     @Config.DefaultBoolean(true)
     public static boolean fixEatingStackedStew;
