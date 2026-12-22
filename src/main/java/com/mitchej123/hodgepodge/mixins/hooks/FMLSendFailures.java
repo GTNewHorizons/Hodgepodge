@@ -8,6 +8,8 @@ import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.mitchej123.hodgepodge.util.LogThrottle;
+
 import io.netty.channel.embedded.EmbeddedChannel;
 
 /**
@@ -21,7 +23,7 @@ public final class FMLSendFailures {
     private static final long LOG_INTERVAL_NANOS = TimeUnit.SECONDS.toNanos(60);
 
     /** Per channel name: one full stack trace per interval, the rest counted. */
-    private static final Map<String, Throttle> THROTTLES = new ConcurrentHashMap<>();
+    private static final Map<String, LogThrottle> THROTTLES = new ConcurrentHashMap<>();
 
     private FMLSendFailures() {}
 
@@ -80,9 +82,10 @@ public final class FMLSendFailures {
         if (!LOG.isEnabled(level)) {
             return;
         }
-        Throttle throttle = THROTTLES.computeIfAbsent(String.valueOf(channelName), k -> new Throttle());
+        LogThrottle throttle = THROTTLES
+                .computeIfAbsent(String.valueOf(channelName), k -> new LogThrottle(LOG_INTERVAL_NANOS));
         int suppressed = throttle.tryLog(System.nanoTime());
-        if (suppressed < 0) {
+        if (suppressed == LogThrottle.SUPPRESSED) {
             return;
         }
         String text = String.format(message, args);
@@ -95,25 +98,5 @@ public final class FMLSendFailures {
     /** For tests: forget the log throttles. */
     static void resetThrottles() {
         THROTTLES.clear();
-    }
-
-    private static final class Throttle {
-
-        private long lastLog;
-        private boolean logged;
-        private int suppressed;
-
-        /** Returns the number suppressed since the last report if this one should be logged, else -1. */
-        synchronized int tryLog(long now) {
-            if (logged && now - lastLog < LOG_INTERVAL_NANOS) {
-                suppressed++;
-                return -1;
-            }
-            logged = true;
-            lastLog = now;
-            int n = suppressed;
-            suppressed = 0;
-            return n;
-        }
     }
 }

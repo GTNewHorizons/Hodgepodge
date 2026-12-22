@@ -391,6 +391,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixNegativeKelvin;
 
+    @Config.Comment("Fix the \"Invalid Biome id\" crash by using the rainfall of plains when a biome id has no registered biome")
+    @Config.DefaultBoolean(true)
+    public static boolean safeInvalidBiomeRainfall;
+
     @Config.Comment("Destroy and log TileEntities failing the safe coordinate instead of crashing the game (can cause loss of data)")
     @Config.DefaultBoolean(false)
     public static boolean earlyChunkTileCoordinateCheckDestructive;

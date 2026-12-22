@@ -861,6 +861,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.world.MixinBiomeGenBase")
             .setApplyIf(() -> FixesConfig.fixNegativeKelvin)
             .setPhase(Phase.EARLY)),
+    FIX_INVALID_BIOME_RAINFALL(new MixinBuilder("Fix the rainfall lookup crash when a biome id has no registered biome")
+            .addCommonMixins("minecraft.world.MixinWorldChunkManager_FixInvalidBiomeRainfall")
+            .setApplyIf(() -> FixesConfig.safeInvalidBiomeRainfall)
+            .setPhase(Phase.EARLY)),
     SPIGOT_EXTENDED_CHUNKS(new MixinBuilder("Spigot-style extended chunk format to remove the 2MB chunk size limit")
             .addExcludedMod(TargetedMod.BUKKIT)
             .addCommonMixins("minecraft.storage.MixinRegionFile")
