@@ -217,7 +217,10 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixFenceConnections)
             .setPhase(Phase.EARLY)),
     FIX_BOTTOM_FACE_UV(new MixinBuilder()
-            .addClientMixins("minecraft.render.MixinRenderBlocks_FaceYNegUV")
+            .addClientMixins(
+                    "minecraft.render.MixinRenderBlocks_FaceYNegUV",
+                    "minecraft.render.MixinTessellator_BottomFaces",
+                    "minecraft.render.MixinTessellator_FlushBottomFaces")
             .addExcludedMod(TargetedMod.FALSETWEAKS_LT_433)
             .setApplyIf(() -> FixesConfig.fixBottomFaceUV)
             .setPhase(Phase.EARLY)),
