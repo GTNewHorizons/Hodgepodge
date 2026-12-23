@@ -1926,7 +1926,14 @@ public enum Mixins implements IMixins {
             .setPhase(Phase.LATE)),
     FIX_JOURNEYMAP_JUMPY_SCROLLING(new MixinBuilder("Fix Journeymap jumpy scrolling in the waypoint manager")
             .addClientMixins("journeymap.MixinWaypointManager")
-            .setApplyIf(() -> FixesConfig.fixJourneymapJumpyScrolling)
+            // With fixScrollingLists the list is scrolled by ScrollListInput instead
+            .setApplyIf(() -> FixesConfig.fixJourneymapJumpyScrolling && !TweaksConfig.fixScrollingLists)
+            // Newer JourneyMap has this fix
+            .addRequiredMod(TargetedMod.JOURNEYMAP_LT_520)
+            .setPhase(Phase.LATE)),
+    FIX_JOURNEYMAP_DOUBLE_SCROLLING(new MixinBuilder("Stop Journeymap scrolling the waypoint list a second time, cutting off the smooth scroll")
+            .addClientMixins("journeymap.MixinWaypointManager_ScrollInput")
+            .setApplyIf(() -> TweaksConfig.fixScrollingLists)
             .addRequiredMod(TargetedMod.JOURNEYMAP)
             .setPhase(Phase.LATE)),
 
