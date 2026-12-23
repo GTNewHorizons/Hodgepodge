@@ -85,7 +85,7 @@ public final class ScrollListInput {
 
     /** Called at the start of GuiScreen.handleMouseInput. */
     public static void onMouseEvent(GuiScreen gui) {
-        if (gui != screen) return;
+        if (gui != screen || isBlocked(gui)) return;
         int wheel = Mouse.getEventDWheel();
         if (wheel != 0) {
             int x = eventX(gui);
@@ -104,7 +104,7 @@ public final class ScrollListInput {
 
     /** Called after GuiScreen.mouseClicked, so a child entry that consumed the press can block the list. */
     public static void onMousePressed(GuiScreen gui) {
-        if (gui != screen || Mouse.getEventButton() != 0) return;
+        if (gui != screen || isBlocked(gui) || Mouse.getEventButton() != 0) return;
         int x = eventX(gui);
         int y = eventY(gui);
         for (IScrollList list : LISTS) {
@@ -112,6 +112,10 @@ public final class ScrollListInput {
                 press(list, x, y);
             }
         }
+    }
+
+    private static boolean isBlocked(GuiScreen gui) {
+        return gui instanceof IScrollListBlocker && ((IScrollListBlocker) gui).hodgepodge$blocksScrollLists();
     }
 
     private static void press(IScrollList list, int x, int y) {

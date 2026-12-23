@@ -1926,8 +1926,25 @@ public enum Mixins implements IMixins {
             .setPhase(Phase.LATE)),
     FIX_JOURNEYMAP_JUMPY_SCROLLING(new MixinBuilder("Fix Journeymap jumpy scrolling in the waypoint manager")
             .addClientMixins("journeymap.MixinWaypointManager")
-            .setApplyIf(() -> FixesConfig.fixJourneymapJumpyScrolling)
+            // With fixScrollingLists the list is scrolled by ScrollListInput instead
+            .setApplyIf(() -> FixesConfig.fixJourneymapJumpyScrolling && !TweaksConfig.fixScrollingLists)
+            // Newer JourneyMap has this fix
+            .addRequiredMod(TargetedMod.JOURNEYMAP_LT_520)
+            .setPhase(Phase.LATE)),
+    FIX_JOURNEYMAP_DOUBLE_SCROLLING(new MixinBuilder("Stop Journeymap scrolling the waypoint list a second time, cutting off the smooth scroll")
+            .addClientMixins("journeymap.MixinWaypointManager_ScrollInput")
+            .setApplyIf(() -> TweaksConfig.fixScrollingLists)
             .addRequiredMod(TargetedMod.JOURNEYMAP)
+            .setPhase(Phase.LATE)),
+    FIX_JOURNEYMAP_SCROLL_PANE_INPUT(new MixinBuilder("Keep vanilla mouse input for Journeymap scroll panes")
+            .addClientMixins("journeymap.MixinScrollPane_VanillaInput")
+            .setApplyIf(() -> TweaksConfig.fixScrollingLists)
+            .addRequiredMod(TargetedMod.JOURNEYMAP)
+            .setPhase(Phase.LATE)),
+    FIX_JOURNEYMAP_DIMENSION_PICKER_SCROLLING(new MixinBuilder("Stop the wheel over Journeymap's dimension picker from also scrolling the waypoint list behind it")
+            .addClientMixins("journeymap.MixinWaypointManager_DimensionPicker")
+            .setApplyIf(() -> TweaksConfig.fixScrollingLists)
+            .addRequiredMod(TargetedMod.JOURNEYMAP_GE_5224)
             .setPhase(Phase.LATE)),
 
     // Xaero's World Map

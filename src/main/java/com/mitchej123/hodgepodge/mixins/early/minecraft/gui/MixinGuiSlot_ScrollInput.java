@@ -3,15 +3,18 @@ package com.mitchej123.hodgepodge.mixins.early.minecraft.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiSlot;
 
+import org.lwjgl.input.Mouse;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.mitchej123.hodgepodge.client.scrolllist.IScrollList;
+import com.mitchej123.hodgepodge.client.scrolllist.IVanillaScrollInput;
 import com.mitchej123.hodgepodge.client.scrolllist.ScrollListInput;
 
 @Mixin(GuiSlot.class)
@@ -35,6 +38,8 @@ public abstract class MixinGuiSlot_ScrollInput implements IScrollList {
     private int selectedElement;
     @Shadow
     private long lastClicked;
+    @Shadow
+    private float initialClickY;
 
     @Unique
     private final ScrollListInput.State hodgepodge$state = new ScrollListInput.State();
@@ -67,19 +72,43 @@ public abstract class MixinGuiSlot_ScrollInput implements IScrollList {
             method = "drawScreen",
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Mouse;isButtonDown(I)Z", remap = false))
     private boolean hodgepodge$noPolledButton(int button) {
-        return false;
+        return hodgepodge$usesVanillaInput() && Mouse.isButtonDown(button);
     }
 
     @Redirect(
             method = "drawScreen",
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Mouse;next()Z", remap = false))
     private boolean hodgepodge$noPolledEvents() {
-        return false;
+        return hodgepodge$usesVanillaInput() && Mouse.next();
     }
 
     @Inject(method = "drawScreen", at = @At("HEAD"))
     private void hodgepodge$onDraw(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+        if (hodgepodge$usesVanillaInput()) {
+            if (initialClickY >= 0 && !Mouse.isButtonDown(0)) initialClickY = -1;
+            return;
+        }
         ScrollListInput.onDraw(this, mouseY);
+    }
+
+    @ModifyVariable(method = "drawScreen", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+    private int hodgepodge$holdDragMouseX(int mouseX) {
+        return hodgepodge$isVanillaDrag() ? Math.max(left + 1, Math.min(mouseX, right - 1)) : mouseX;
+    }
+
+    @ModifyVariable(method = "drawScreen", at = @At("HEAD"), ordinal = 1, argsOnly = true)
+    private int hodgepodge$holdDragMouseY(int mouseY) {
+        return hodgepodge$isVanillaDrag() ? Math.max(top + 1, Math.min(mouseY, bottom - 1)) : mouseY;
+    }
+
+    @Unique
+    private boolean hodgepodge$isVanillaDrag() {
+        return hodgepodge$usesVanillaInput() && initialClickY >= 0 && Mouse.isButtonDown(0);
+    }
+
+    @Unique
+    private boolean hodgepodge$usesVanillaInput() {
+        return this instanceof IVanillaScrollInput;
     }
 
     @Override

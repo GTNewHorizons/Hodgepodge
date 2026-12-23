@@ -60,6 +60,12 @@ public enum TargetedMod implements ITargetMod {
             .testModAnnotation(modId -> modId.equals("IC2"), name -> !name.contains("Classic"), null)),
     IMMERSIVE_ENGINENEERING("ImmersiveEngineering"),
     JOURNEYMAP("journeymap"),
+    // JourneyMap 5.2.0+
+    JOURNEYMAP_LT_520(new TargetModBuilder().setTargetClass("journeymap.common.Journeymap")
+            .testModVersion("journeymap", version -> isVersionLessThan(version, "5.2.0"))),
+    // JourneyMap 5.2.24+
+    JOURNEYMAP_GE_5224(new TargetModBuilder().setTargetClass("journeymap.common.Journeymap")
+            .testModVersion("journeymap", version -> !isVersionLessThan(version, "5.2.24"))),
     LOTR("lotr.common.coremod.LOTRLoadingPlugin", "lotr"),
     LWJGL3IFY("me.eigenraven.lwjgl3ify.core.Lwjgl3ifyCoremod", "lwjgl3ify"),
     MINECHEM("minechem"),

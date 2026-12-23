@@ -41,7 +41,7 @@ dependencies {
     transformedModCompileOnly(rfg.deobf('curse.maven:damage-indicators-mod-59489:2692129'))
     transformedModCompileOnly("curse.maven:extra-utilities-225561:2264384")
     transformedModCompileOnly(rfg.deobf("curse.maven:extratic-72728:2299292"))
-    transformedModCompileOnly(rfg.deobf("curse.maven:journeymap-32274:4500658"))
+    transformedModCompileOnly(rfg.deobf("curse.maven:journeymap-32274:9939501"))
     transformedModCompileOnly("curse.maven:modular-powersuits-235442:2666986")
     transformedModCompileOnly(rfg.deobf("curse.maven:morpheus-69118:2280761"))
     transformedModCompileOnly(deobf('https://dist.creeper.host/ichun/filespg/PortalGun-4.0.0-beta-6.jar'))
