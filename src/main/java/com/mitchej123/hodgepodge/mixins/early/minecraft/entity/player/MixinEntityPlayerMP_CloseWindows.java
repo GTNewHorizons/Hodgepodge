@@ -45,14 +45,20 @@ public abstract class MixinEntityPlayerMP_CloseWindows extends EntityPlayer impl
 
     @Override
     public void hodgepodge$closeWindows() {
+        final boolean wasIgnoringDamage = this.hodgepodge$ignoreDamage;
         this.hodgepodge$ignoreDamage = true;
         try {
             // The personal crafting grid can still hold items while another window is open.
             if (this.openContainer != this.inventoryContainer) hodgepodge$closeWindow();
             hodgepodge$closeWindow();
         } finally {
-            this.hodgepodge$ignoreDamage = false;
+            this.hodgepodge$ignoreDamage = wasIgnoringDamage;
         }
+    }
+
+    @Override
+    public void hodgepodge$setIgnoreDamage(boolean ignore) {
+        this.hodgepodge$ignoreDamage = ignore;
     }
 
     @Override

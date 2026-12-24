@@ -30,6 +30,10 @@ public class MixinMinecraftServer_CloseWindows {
             require = 1)
     private void hodgepodge$closeWindowsBeforeSave(CallbackInfo ci) {
         final List<EntityPlayerMP> players = new ArrayList<>(this.serverConfigManager.playerEntityList);
+        // Closing a window can also hurt the players nearby.
+        for (EntityPlayerMP player : players) {
+            ((EntityPlayerMPExt_CloseWindows) player).hodgepodge$setIgnoreDamage(true);
+        }
         for (EntityPlayerMP player : players) {
             ((EntityPlayerMPExt_CloseWindows) player).hodgepodge$closeWindows();
         }
