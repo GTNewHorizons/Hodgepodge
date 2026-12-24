@@ -1289,6 +1289,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("forge.MixinFakePlayer")
             .setApplyIf(() -> FixesConfig.fixFakePlayerChatCrash)
             .setPhase(Phase.EARLY)),
+    FIX_FAKE_PLAYER_SPAWN_LOOKUP_CRASH(new MixinBuilder("Skip the spawn point lookup when creating a FakePlayer")
+            .addCommonMixins("minecraft.crashfixes.MixinEntityPlayerMP_NoFakePlayerSpawnLookup")
+            .setApplyIf(() -> FixesConfig.fixFakePlayerSpawnLookupCrash)
+            .setPhase(Phase.EARLY)),
     OPTIMIZE_WAVEFRONT_OBJECT_MODEL_LOADING(new MixinBuilder("Reduce regex overhead when loading object models")
             .addClientMixins("forge.MixinWavefrontObject_OptimizeModelLoading")
             .setApplyIf(() -> SpeedupsConfig.optimizeWavefrontObjectModelLoading)

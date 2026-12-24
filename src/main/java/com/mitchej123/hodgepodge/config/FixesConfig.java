@@ -584,6 +584,11 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixFakePlayerChatCrash;
 
+    @Config.Comment("Fix a StackOverflow crash when a FakePlayer is created while the spawn chunk is loading, e.g. Dynamism Tablets in the Last Millenium")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixFakePlayerSpawnLookupCrash;
+
     @Config.Comment("Fix resetRainAndThunder (called when sleeping) setting rain and thunder timers to 0, which can cause immediate rain on world load if saved at that moment")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
