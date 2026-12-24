@@ -8,6 +8,10 @@
     "minecraft.network.MixinNetHandlerLoginServer_AwaitPreviousSession",
     "minecraft.network.MixinNetHandlerPlayServer_PreWorldDisconnect",
     "minecraft.server.MixinServerConfigurationManager_LoginSessionSave",
+    "minecraft.entity.player.MixinEntityPlayerMP_CloseWindows",
+    "minecraft.entity.player.MixinEntityPlayerMP_ReturnCursorStack",
+    "minecraft.server.MixinMinecraftServer_CloseWindows",
+    "minecraft.server.MixinServerConfigurationManager_CloseWindows",
     "fml.MixinNetworkDispatcher_LoginSessionState",
     "minecraft.network.MixinNetworkSystem_LoginSessionIndex"
   ]

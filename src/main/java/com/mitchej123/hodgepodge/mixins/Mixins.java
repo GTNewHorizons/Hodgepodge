@@ -127,6 +127,15 @@ public enum Mixins implements IMixins {
                     "minecraft.network.MixinNetworkSystem_LoginSessionIndex")
             .setApplyIf(() -> FixesConfig.fixPlayerCloningOnReconnect)
             .setPhase(Phase.EARLY)),
+    CLOSE_WINDOWS_BEFORE_PLAYER_SAVE(new MixinBuilder("Close windows before a player is saved on logout or server stop, or drops items on death")
+            // Thermos moves logout saving to disconnect(), outside the vanilla hook target.
+            .addExcludedMod(TargetedMod.BUKKIT)
+            .addCommonMixins(
+                    "minecraft.entity.player.MixinEntityPlayerMP_CloseWindows",
+                    "minecraft.server.MixinMinecraftServer_CloseWindows",
+                    "minecraft.server.MixinServerConfigurationManager_CloseWindows")
+            .setApplyIf(() -> FixesConfig.closeWindowsBeforePlayerSave)
+            .setPhase(Phase.EARLY)),
     FIX_INVENTORY_POTION_EFFECT_NUMERALS(new MixinBuilder("Fix potion effects level not displaying properly above a certain value")
             .addClientMixins(
                     "minecraft.gui.MixinInventoryEffectRenderer_FixPotionEffectNumerals",
