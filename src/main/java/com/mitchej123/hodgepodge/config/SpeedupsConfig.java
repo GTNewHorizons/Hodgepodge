@@ -15,6 +15,20 @@ public class SpeedupsConfig {
     @Config.RequiresMcRestart
     public static boolean fastItemEntityPhysics;
 
+    @Config.Comment("Merge stacks dropped when killing mobs before they are spawned to reduce lag with high level looting")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean optimizeMobDrops;
+
+    @Config.Comment("Drop mob loot as Avaritia clusters above a certain threshold to reduce lag, [Requires optimizeMobDrops]")
+    @Config.DefaultBoolean(true)
+    public static boolean mobsDropClusters;
+
+    @Config.Comment("Threshold used to drop mob loot as Avaritia clusters, in stacks, [Requires optimizeMobDrops]")
+    @Config.DefaultInt(64)
+    @Config.RangeInt(min = 1)
+    public static int mobsDropClustersThreshold;
+
     @Config.Comment("Skip rendering item frame contents farther than 64 blocks and entire frames farther than 96 blocks")
     @Config.DefaultBoolean(true)
     public static boolean cullDistantItemFrameContents;
@@ -224,6 +238,11 @@ public class SpeedupsConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean speedupChunkCompression;
+
+    @Config.Comment("On world save, check session.lock once per tick instead of once per saved chunk")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean speedupSessionLockCheck;
 
     @Config.Comment("Compression level for chunk saving. " + Deflater.DEFAULT_COMPRESSION
             + "=default, "

@@ -34,6 +34,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean onlyLoadLanguagesOnce;
 
+    @Config.Comment("Count the size of NBT arrays correctly")
+    @Config.DefaultBoolean(true)
+    public static boolean fixNbtArraySizeTracking;
+
     @Config.Comment("Modify the maximum NBT size limit when received as a network packet, to avoid large NBT-related crashes")
     @Config.DefaultBoolean(true)
     public static boolean changeMaxNetworkNbtSizeLimit;
@@ -50,17 +54,25 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixBogusIntegratedServerNPEs;
 
+    @Config.Comment("Stop a failed send on an FML mod channel (e.g. to a FakePlayer) from kicking the next player to use that channel. Logs the failure once, throttled, instead.")
+    @Config.DefaultBoolean(true)
+    public static boolean fixFMLSharedChannelSendFailures;
+
     @Config.Comment("Patch Forge's @Optional.Interface processor to also strip Signature attribute entries (fixes TypeNotPresentException from Class.getGenericInterfaces when an optional interface's mod is missing)")
     @Config.DefaultBoolean(true)
     public static boolean fixForgeOptionalInterfaceSignature;
 
     @Config.Comment("Do not flip bottom face textures (1.8+ behavior, see MC-47811)")
-    @Config.DefaultBoolean(false)
+    @Config.DefaultBoolean(true)
     public static boolean fixBottomFaceUV;
 
     @Config.Comment("Fix wrapped chat lines missing colors")
     @Config.DefaultBoolean(true)
     public static boolean fixChatWrappedColors;
+
+    @Config.Comment("Fix text fields cutting off pasted or typed text when replacing a selection made with Ctrl+A or Shift+Home")
+    @Config.DefaultBoolean(true)
+    public static boolean fixTextFieldSelectionReplaceLength;
 
     @Config.Comment("Fix /say, /tell, /me losing formatting after the first word")
     @Config.DefaultBoolean(true)
@@ -305,6 +317,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixUrlDetection;
 
+    @Config.Comment("Fixes full bounding box ladder unchecked getBlock() calls")
+    @Config.DefaultBoolean(true)
+    public static boolean fixFullBoundingBoxLadderUncheckedGetBlock;
+
     @Config.Comment("Fixes various unchecked vanilla getBlock() methods")
     @Config.DefaultBoolean(true)
     public static boolean fixVanillaUnprotectedGetBlock;
@@ -440,6 +456,11 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean fixWrongBlockPlacementDistanceCheck;
+
+    @Config.Comment("Fix ghost blocks when breaking blocks instantly")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixInstantMineGhostBlocks;
 
     @Config.Comment({ "Override the server-side 'moved too quickly' speed check threshold.",
             "Vanilla value is 100.0 (squared distance per tick, i.e. 10 blocks/tick in a single axis).",
@@ -637,6 +658,11 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean fixHotbarSelectionHeight;
+
+    @Config.Comment("Split mob drops larger than the item's max stack size into multiple valid sized stacks")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean splitOversizeMobDrops;
     /* ====== Minecraft fixes end ===== */
 
     // bukkit fixes
@@ -783,6 +809,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesDrumEatingCells;
 
+    @Config.Comment("Fix Extra Utilities drums caching tinted fluid colors per shared icon")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesDrumFluidColor;
+
     @Config.Comment("Fix Extra Utilities Lapis Caelestis microblocks rendering")
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesGreenscreenMicroblocks;
@@ -811,9 +841,17 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesFluidRetrievalNode;
 
+    @Config.Comment("Fix Filing Cabinet rendering of enchanted items")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesFilingCabinetEnchantedRendering;
+
     @Config.Comment("Caps hotkey'd stacks to their maximum stack size in filing cabinets")
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesFilingCabinetDupe;
+
+    @Config.Comment("Fixes shift clicking items from filing cabinets voiding what was left down to a stack")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesFilingCabinetShiftClick;
 
     @Config.Comment("Prevent hotkeying other items onto item filters while they are open")
     @Config.DefaultBoolean(true)
