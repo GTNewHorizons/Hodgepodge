@@ -1,5 +1,7 @@
 # A Hodgepodge of Patches
 
+🌐 **Languages:** [English](README.md) | [Čeština](README_cz.md)
+
 Requires UniMixins 0.1.14+ (https://github.com/LegacyModdingMC/UniMixins/) to work.  
 Requires GTNHLib 0.2.2+ (https://github.com/GTNewHorizons/GTNHLib) to work.
 
@@ -23,6 +25,7 @@ Hodgepodge is LGPL-3.
 - Repeated identical consecutive chat messages are condensed into a single line and repetition count.
 - Chat history buffer is increased. (default 8191, vanilla 100)
 - Chat messages can be a maximum of 256 characters instead of 100.
+- Sent messages and commands are persisted for each world sessions.
 
 ### Base Minecraft
 
@@ -80,11 +83,6 @@ Hodgepodge is LGPL-3.
 - VoxelMap: The file extension is changed from .zip to .data to stop an adverse reaction with the Technic launcher.
 - VoxelMap: The Y coordinate is no longer off by one.
 - Witchery: Inhabited mirrors have fixed player skin reflections.
-
-## GregTech Pollution
-
-- Grass, flowers, and water are recolored based on pollution levels.
-- Pollution is added to Minecraft furnaces, all explosions, Galacticraft rockets, and to Railcraft coke ovens, fireboxes, tunnel bore, and Hobbyist steam engine.
 
 ## Other changes
 

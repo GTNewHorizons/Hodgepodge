@@ -12,9 +12,11 @@ import com.gtnewhorizons.retrofuturabootstrap.api.RfbClassTransformer;
 import com.gtnewhorizons.retrofuturabootstrap.api.RfbPlugin;
 import com.mitchej123.hodgepodge.core.rfb.transformers.ConfigParsingTimeTransformer;
 import com.mitchej123.hodgepodge.core.rfb.transformers.EnumValuesTransformer;
+import com.mitchej123.hodgepodge.core.rfb.transformers.FMLRelaunchLogLoggerCacheTransformer;
 import com.mitchej123.hodgepodge.core.rfb.transformers.ForgeConfigurationTransformer;
 import com.mitchej123.hodgepodge.core.rfb.transformers.ForgeEventSubscriptionTransformer;
 import com.mitchej123.hodgepodge.core.shared.EarlyConfig;
+import com.mitchej123.hodgepodge.core.shared.HodgepodgeProperties;
 
 public class HodgepodgeRfbPlugin implements RfbPlugin {
 
@@ -32,10 +34,13 @@ public class HodgepodgeRfbPlugin implements RfbPlugin {
         if (!EarlyConfig.noFasterForgeEventTransformer) {
             list.add(new ForgeEventSubscriptionTransformer());
         }
-        if (EarlyConfig.debugLogConfigParsingTimes) {
+        if (!EarlyConfig.noFmlRelaunchLogLoggerCache) {
+            list.add(new FMLRelaunchLogLoggerCacheTransformer());
+        }
+        if (HodgepodgeProperties.LOG_CONFIG_PARSING_TIMES) {
             list.add(new ConfigParsingTimeTransformer());
         }
-        if (EarlyConfig.debugEnumValuesSpam) {
+        if (HodgepodgeProperties.LOG_ENUM_VALUES) {
             list.add(new EnumValuesTransformer());
         }
         return list.toArray(new RfbClassTransformer[0]);
