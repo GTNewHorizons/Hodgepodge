@@ -2133,6 +2133,11 @@ public enum Mixins implements IMixins {
             .addExcludedMod(TargetedMod.ARCHAICFIX)
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
             .setPhase(Phase.LATE)),
+    FIX_EXTRA_UTILITIES_NETWORK_LIMITS(new MixinBuilder("Read Extra Utilities network data with the same limits as vanilla")
+            .addCommonMixins("extrautilities.MixinXUPacketBase")
+            .setApplyIf(() -> FixesConfig.fixExtraUtilitiesNetworkLimits)
+            .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
+            .setPhase(Phase.LATE)),
 
     // Gliby's Voice Chat
     FIX_GLIBYS_VC_THREAD_SHUTDOWN(new MixinBuilder("Fix Gliby's voice chat not shutting down its threads cleanly")

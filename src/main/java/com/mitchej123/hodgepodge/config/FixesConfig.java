@@ -879,6 +879,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesDivisionSigilActivation;
 
+    @Config.Comment("Read Extra Utilities network data with the same limits as vanilla")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesNetworkLimits;
+
     // Galacticraft
 
     @Config.Comment("Fix time commands with Galacticraft")
