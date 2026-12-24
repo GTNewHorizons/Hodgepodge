@@ -785,6 +785,10 @@ public enum Mixins implements IMixins {
                     "forge.MixinFluidRegistry")
             .setApplyIf(() -> FixesConfig.fixFluidContainerRegistryKey)
             .setPhase(Phase.EARLY)),
+    FIX_NBT_ARRAY_SIZE_TRACKING(new MixinBuilder("Count the size of NBT arrays correctly")
+            .addCommonMixins("minecraft.nbt.MixinNBTTagArrays_SizeTracking")
+            .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking)
+            .setPhase(Phase.EARLY)),
     CHANGE_MAX_NETWORK_NBT_SIZE_LIMIT(new MixinBuilder("Modify the maximum NBT size limit as received from network packets")
             .addCommonMixins("minecraft.network.MixinPacketBuffer")
             .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)

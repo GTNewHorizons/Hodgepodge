@@ -24,6 +24,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean onlyLoadLanguagesOnce;
 
+    @Config.Comment("Count the size of NBT arrays correctly")
+    @Config.DefaultBoolean(true)
+    public static boolean fixNbtArraySizeTracking;
+
     @Config.Comment("Modify the maximum NBT size limit when received as a network packet, to avoid large NBT-related crashes")
     @Config.DefaultBoolean(true)
     public static boolean changeMaxNetworkNbtSizeLimit;
