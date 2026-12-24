@@ -244,6 +244,11 @@ public class SpeedupsConfig {
     @Config.RequiresMcRestart
     public static boolean speedupChunkCompression;
 
+    @Config.Comment("On world save, check session.lock once per tick instead of once per saved chunk")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean speedupSessionLockCheck;
+
     @Config.Comment("Compression level for chunk saving. " + Deflater.DEFAULT_COMPRESSION
             + "=default, "
             + Deflater.NO_COMPRESSION
