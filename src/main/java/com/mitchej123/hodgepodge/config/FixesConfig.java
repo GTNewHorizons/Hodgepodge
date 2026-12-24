@@ -24,6 +24,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean onlyLoadLanguagesOnce;
 
+    @Config.Comment("Count the size of NBT arrays correctly")
+    @Config.DefaultBoolean(true)
+    public static boolean fixNbtArraySizeTracking;
+
     @Config.Comment("Modify the maximum NBT size limit when received as a network packet, to avoid large NBT-related crashes")
     @Config.DefaultBoolean(true)
     public static boolean changeMaxNetworkNbtSizeLimit;
@@ -49,7 +53,7 @@ public class FixesConfig {
     public static boolean fixForgeOptionalInterfaceSignature;
 
     @Config.Comment("Do not flip bottom face textures (1.8+ behavior, see MC-47811)")
-    @Config.DefaultBoolean(false)
+    @Config.DefaultBoolean(true)
     public static boolean fixBottomFaceUV;
 
     @Config.Comment("Fix wrapped chat lines missing colors")
