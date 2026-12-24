@@ -14,7 +14,15 @@ import com.mitchej123.hodgepodge.mixins.interfaces.EntityPlayerMPExt_CloseWindow
 public class MixinServerConfigurationManager_CloseWindows {
 
     // Vanilla closes them after the save, when the player is removed from the world.
-    @Inject(method = "playerLoggedOut", at = @At("HEAD"))
+    // Not before the event, as its listeners can still need the open window (VendingMachine frees the machine there).
+    @Inject(
+            method = "playerLoggedOut",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcpw/mods/fml/common/FMLCommonHandler;firePlayerLoggedOut(Lnet/minecraft/entity/player/EntityPlayer;)V",
+                    shift = At.Shift.AFTER,
+                    remap = false),
+            require = 1)
     private void hodgepodge$closeWindowsBeforeSave(EntityPlayerMP player, CallbackInfo ci) {
         ((EntityPlayerMPExt_CloseWindows) player).hodgepodge$closeWindows();
     }

@@ -10,6 +10,7 @@
     "minecraft.server.MixinServerConfigurationManager_LoginSessionSave",
     "minecraft.entity.player.MixinEntityPlayerMP_CloseWindows",
     "minecraft.entity.player.MixinEntityPlayerMP_ReturnCursorStack",
+    "minecraft.network.MixinNetHandlerPlayServer_CloseWindows",
     "minecraft.server.MixinMinecraftServer_CloseWindows",
     "minecraft.server.MixinServerConfigurationManager_CloseWindows",
     "fml.MixinNetworkDispatcher_LoginSessionState",

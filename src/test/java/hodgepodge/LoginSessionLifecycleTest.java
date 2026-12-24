@@ -8,10 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -47,6 +49,8 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.NetworkSystem;
 import net.minecraft.network.login.client.C00PacketLoginStart;
 import net.minecraft.network.play.client.C07PacketPlayerDigging;
+import net.minecraft.network.play.client.C0EPacketClickWindow;
+import net.minecraft.network.play.server.S2EPacketCloseWindow;
 import net.minecraft.network.play.server.S40PacketDisconnect;
 import net.minecraft.profiler.PlayerUsageSnooper;
 import net.minecraft.scoreboard.Scoreboard;
@@ -67,6 +71,7 @@ import net.minecraft.world.gen.ChunkProviderServer;
 import net.minecraft.world.storage.IPlayerFileData;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerDropsEvent;
 
 import org.junit.jupiter.api.DynamicTest;
@@ -124,6 +129,8 @@ class LoginSessionLifecycleTest {
         private MockedStatic<FMLNetworkHandler> handshake;
         private int disconnectPosts;
         private boolean goldKillsWhenTossed;
+        private boolean cancelDeath;
+        private Container openAtLogoutEvent;
         private final List<Float> savedHealth = new ArrayList<>();
         private final List<ItemStack> graveItems = new ArrayList<>();
 
@@ -483,6 +490,15 @@ class LoginSessionLifecycleTest {
         @SubscribeEvent
         public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             sequence.add("logout event");
+            openAtLogoutEvent = event.player.openContainer;
+        }
+
+        @SubscribeEvent
+        public void onLivingDeath(LivingDeathEvent event) {
+            if (!cancelDeath) return;
+            sequence.add("death event");
+            event.entityLiving.setHealth(5.0F);
+            event.setCanceled(true);
         }
 
         @SubscribeEvent
@@ -547,7 +563,7 @@ class LoginSessionLifecycleTest {
             verify(scm, never()).createPlayerForUser(any());
 
             network.networkTick();
-            assertEquals(Arrays.asList("drop 2", "drop 3", "logout event", "save", "replacement created"), sequence);
+            assertEquals(Arrays.asList("logout event", "drop 2", "drop 3", "save", "replacement created"), sequence);
             assertEquals(Arrays.asList(64), savedInventory);
             assertTrue(previous.isDead);
             assertNull(previous.inventory.getItemStack());
@@ -757,7 +773,7 @@ class LoginSessionLifecycleTest {
 
             player.playerNetServerHandler.onDisconnect(new ChatComponentText("Client quit"));
 
-            assertEquals(Arrays.asList("drop 1", "drop 3", "drop 1", "logout event", "save"), sequence);
+            assertEquals(Arrays.asList("logout event", "drop 1", "drop 3", "drop 1", "save"), sequence);
             assertEquals(Arrays.asList(20.0F), savedHealth);
             assertEquals(Arrays.asList(64), savedInventory);
             assertTrue(graveItems.isEmpty());
@@ -820,7 +836,7 @@ class LoginSessionLifecycleTest {
 
             player.playerNetServerHandler.onDisconnect(new ChatComponentText("Client quit"));
 
-            assertEquals(Arrays.asList("close", "logout event", "save"), sequence);
+            assertEquals(Arrays.asList("logout event", "close", "save"), sequence);
             assertEquals(Arrays.asList(64), savedInventory);
             assertFalse(scm.playerEntityList.contains(player));
         }
@@ -853,6 +869,74 @@ class LoginSessionLifecycleTest {
             assertEquals(7, graveItems.get(0).stackSize);
         }
 
+        public void testLogoutListenersStillSeeTheOpenWindow() throws Exception {
+            EntityPlayerMP player = livingPlayer();
+            Container window = savesOnClose();
+            player.openContainer = window;
+
+            player.playerNetServerHandler.onDisconnect(new ChatComponentText("Client quit"));
+
+            assertEquals(window, openAtLogoutEvent);
+            assertEquals(Arrays.asList("logout event", "close", "save"), sequence);
+            assertEquals(Arrays.asList(7), savedInventory);
+        }
+
+        public void testLethalThrowOfTheHeldItemLeavesTheClickIntact() throws Exception {
+            goldKillsWhenTossed = true;
+            for (int button : new int[] { 0, 1 }) {
+                sequence.clear();
+                graveItems.clear();
+                EntityPlayerMP player = livingPlayer();
+                player.inventory.setInventorySlotContents(0, new ItemStack(Items.diamond, 64));
+                player.inventory.setItemStack(new ItemStack(Items.gold_ingot));
+                player.openContainer = workbench(player);
+
+                throwHeldItem(player, button);
+
+                assertEquals(0.0F, player.getHealth());
+                assertNull(player.inventory.getItemStack());
+                assertEquals(Arrays.asList("drop 1"), sequence);
+                assertEquals(1, graveItems.size());
+            }
+        }
+
+        public void testDeathAfterAClickStillClosesTheWindow() throws Exception {
+            EntityPlayerMP player = livingPlayer();
+            player.openContainer = savesOnClose();
+            player.inventory.setItemStack(new ItemStack(Items.gold_ingot));
+            throwHeldItem(player, 0);
+
+            player.attackEntityFrom(DamageSource.outOfWorld, Float.MAX_VALUE);
+
+            assertEquals(Arrays.asList("drop 1", "close"), sequence);
+            assertEquals(1, graveItems.size());
+        }
+
+        public void testCanceledDeathClosesTheWindowFirstAndLeavesThePlayerVulnerable() throws Exception {
+            EntityPlayerMP player = livingPlayer();
+            player.openContainer = savesOnClose();
+            cancelDeath = true;
+
+            player.attackEntityFrom(DamageSource.outOfWorld, Float.MAX_VALUE);
+
+            assertEquals(Arrays.asList("close", "death event"), sequence);
+            assertEquals(5.0F, player.getHealth());
+            player.hurtResistantTime = 0;
+            assertTrue(player.attackEntityFrom(DamageSource.outOfWorld, 1.0F));
+        }
+
+        public void testFailedClosePacketStillClosesTheWindow() throws Exception {
+            EntityPlayerMP player = livingPlayer();
+            player.openContainer = savesOnClose();
+            doThrow(new IllegalStateException("send failed")).when(player.playerNetServerHandler)
+                    .sendPacket(isA(S2EPacketCloseWindow.class));
+
+            player.playerNetServerHandler.onDisconnect(new ChatComponentText("Client quit"));
+
+            assertEquals(Arrays.asList("logout event", "close", "save"), sequence);
+            assertEquals(Arrays.asList(7), savedInventory);
+        }
+
         public void testAutosaveKeepsWindowsOpen() throws Exception {
             EntityPlayerMP player = livingPlayer();
             Container window = savesOnClose();
@@ -862,6 +946,15 @@ class LoginSessionLifecycleTest {
 
             assertEquals(Arrays.asList("save"), sequence);
             assertEquals(window, player.openContainer);
+        }
+
+        /** Clicks outside the open window: button 0 throws the whole stack, 1 a single item. */
+        private void throwHeldItem(EntityPlayerMP player, int button) {
+            C0EPacketClickWindow click = mock(C0EPacketClickWindow.class);
+            when(click.func_149548_c()).thenReturn(player.openContainer.windowId);
+            when(click.func_149544_d()).thenReturn(-999);
+            when(click.func_149543_e()).thenReturn(button);
+            player.playerNetServerHandler.processClickWindow(click);
         }
 
         /** Like a backpack or cloak: the player's items only change when the window closes. */

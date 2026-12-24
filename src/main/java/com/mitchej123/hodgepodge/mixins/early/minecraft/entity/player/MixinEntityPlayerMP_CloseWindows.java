@@ -2,6 +2,8 @@ package com.mitchej123.hodgepodge.mixins.early.minecraft.entity.player;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.network.NetHandlerPlayServer;
+import net.minecraft.network.play.server.S2EPacketCloseWindow;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
@@ -28,6 +30,12 @@ public abstract class MixinEntityPlayerMP_CloseWindows extends EntityPlayer impl
     @Unique
     private boolean hodgepodge$closing;
 
+    @Unique
+    private boolean hodgepodge$clicking;
+
+    @Shadow
+    public NetHandlerPlayServer playerNetServerHandler;
+
     private MixinEntityPlayerMP_CloseWindows(World world, GameProfile profile) {
         super(world, profile);
     }
@@ -47,14 +55,23 @@ public abstract class MixinEntityPlayerMP_CloseWindows extends EntityPlayer impl
         }
     }
 
+    @Override
+    public void hodgepodge$setClicking(boolean clicking) {
+        this.hodgepodge$clicking = clicking;
+    }
+
     @Unique
     private void hodgepodge$closeWindow() {
-        try {
-            if (this.openContainer != this.inventoryContainer) {
-                this.closeScreen();
-            } else {
-                this.closeContainer();
+        // Not closeScreen(), which would skip the close if sending the packet fails.
+        if (this.openContainer != this.inventoryContainer) {
+            try {
+                this.playerNetServerHandler.sendPacket(new S2EPacketCloseWindow(this.openContainer.windowId));
+            } catch (RuntimeException e) {
+                Common.log.warn("Failed to tell {} to close a window", this.getCommandSenderName(), e);
             }
+        }
+        try {
+            this.closeContainer();
         } catch (RuntimeException | Error e) {
             Common.log.error("Failed to close a window of {}", this.getCommandSenderName(), e);
         } finally {
@@ -63,7 +80,7 @@ public abstract class MixinEntityPlayerMP_CloseWindows extends EntityPlayer impl
         }
     }
 
-    @WrapMethod(method = "closeContainer")
+    @WrapMethod(method = "closeContainer", require = 1)
     private void hodgepodge$trackClosing(Operation<Void> original) {
         final boolean wasClosing = this.hodgepodge$closing;
         this.hodgepodge$closing = true;
@@ -75,16 +92,16 @@ public abstract class MixinEntityPlayerMP_CloseWindows extends EntityPlayer impl
     }
 
     // Closing can toss an item that kills its owner. The grave is placed a tick later, too late if the server stops.
-    @Inject(method = "attackEntityFrom", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "attackEntityFrom", at = @At("HEAD"), cancellable = true, require = 1)
     private void hodgepodge$ignoreDamage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         if (this.hodgepodge$ignoreDamage) cir.setReturnValue(false);
     }
 
     // At HEAD because LivingDeathEvent listeners can already copy the inventory.
-    @Inject(method = "onDeath", at = @At("HEAD"))
+    @Inject(method = "onDeath", at = @At("HEAD"), require = 1)
     private void hodgepodge$closeWindowsBeforeDrops(DamageSource source, CallbackInfo ci) {
-        // When a window kills its owner while closing (setDead also closes it), closing it again could toss items
-        // twice.
-        if (!this.hodgepodge$closing && !this.isDead) hodgepodge$closeWindows();
+        // A close or click can toss an item that kills the player. It is still using the window's items, so closing
+        // here could toss them twice or break the click. setDead also closes the window.
+        if (!this.hodgepodge$closing && !this.hodgepodge$clicking && !this.isDead) hodgepodge$closeWindows();
     }
 }

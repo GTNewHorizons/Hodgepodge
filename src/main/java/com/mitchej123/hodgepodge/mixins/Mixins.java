@@ -132,6 +132,7 @@ public enum Mixins implements IMixins {
             .addExcludedMod(TargetedMod.BUKKIT)
             .addCommonMixins(
                     "minecraft.entity.player.MixinEntityPlayerMP_CloseWindows",
+                    "minecraft.network.MixinNetHandlerPlayServer_CloseWindows",
                     "minecraft.server.MixinMinecraftServer_CloseWindows",
                     "minecraft.server.MixinServerConfigurationManager_CloseWindows")
             .setApplyIf(() -> FixesConfig.closeWindowsBeforePlayerSave)

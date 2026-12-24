@@ -26,7 +26,8 @@ public class MixinMinecraftServer_CloseWindows {
             method = "stopServer",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/server/management/ServerConfigurationManager;saveAllPlayerData()V"))
+                    target = "Lnet/minecraft/server/management/ServerConfigurationManager;saveAllPlayerData()V"),
+            require = 1)
     private void hodgepodge$closeWindowsBeforeSave(CallbackInfo ci) {
         final List<EntityPlayerMP> players = new ArrayList<>(this.serverConfigManager.playerEntityList);
         for (EntityPlayerMP player : players) {
