@@ -9,6 +9,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mitchej123.hodgepodge.client.BottomFaceUV;
+
 /**
  * Patched {@link RenderBlocks} to fix {@link #renderFaceYNeg} texture UV
  * <dl>
@@ -45,6 +49,17 @@ public abstract class MixinRenderBlocks_FaceYNegUV {
     @Shadow
     public abstract boolean hasOverrideBlockTexture();
 
+    @WrapMethod(method = "renderBlockByRenderType")
+    private boolean hodgepodge$renderBlock(Block block, int x, int y, int z, Operation<Boolean> original) {
+        BottomFaceUV.Buffer buffer = (BottomFaceUV.Buffer) Tessellator.instance;
+        Object[] args = buffer.hodgepodge$beginBlock(block, x, y, z);
+        try {
+            return original.call(args);
+        } finally {
+            buffer.hodgepodge$endBlock();
+        }
+    }
+
     /**
      * @author leagris
      * @reason Fixes horizontal flip bug in bottom face textures prior to Minecraft 1.8.
@@ -59,8 +74,9 @@ public abstract class MixinRenderBlocks_FaceYNegUV {
             icon = this.overrideBlockTexture;
         }
 
-        double uMinX = icon.getInterpolatedU(16.0D - this.renderMinX * 16.0D);
-        double uMaxX = icon.getInterpolatedU(16.0D - this.renderMaxX * 16.0D);
+        // Swap the U endpoints of the selected region, including when rotation maps Z to U
+        double uMinX = icon.getInterpolatedU(this.renderMaxX * 16.0D);
+        double uMaxX = icon.getInterpolatedU(this.renderMinX * 16.0D);
         double vMinZ = icon.getInterpolatedV(this.renderMinZ * 16.0D);
         double vMaxZ = icon.getInterpolatedV(this.renderMaxZ * 16.0D);
 
@@ -80,9 +96,9 @@ public abstract class MixinRenderBlocks_FaceYNegUV {
         double vMaxZCopy = vMaxZ;
 
         if (this.uvRotateBottom == 2) {
-            uMinX = icon.getInterpolatedU(16.0D - this.renderMinZ * 16.0D);
+            uMinX = icon.getInterpolatedU(this.renderMaxZ * 16.0D);
             vMinZ = icon.getInterpolatedV(16.0D - this.renderMaxX * 16.0D);
-            uMaxX = icon.getInterpolatedU(16.0D - this.renderMaxZ * 16.0D);
+            uMaxX = icon.getInterpolatedU(this.renderMinZ * 16.0D);
             vMaxZ = icon.getInterpolatedV(16.0D - this.renderMinX * 16.0D);
             vMinZCopy = vMinZ;
             vMaxZCopy = vMaxZ;
@@ -91,9 +107,9 @@ public abstract class MixinRenderBlocks_FaceYNegUV {
             vMinZ = vMaxZ;
             vMaxZ = vMinZCopy;
         } else if (this.uvRotateBottom == 1) {
-            uMinX = icon.getInterpolatedU(this.renderMaxZ * 16.0D);
+            uMinX = icon.getInterpolatedU(16.0D - this.renderMinZ * 16.0D);
             vMinZ = icon.getInterpolatedV(this.renderMinX * 16.0D);
-            uMaxX = icon.getInterpolatedU(this.renderMinZ * 16.0D);
+            uMaxX = icon.getInterpolatedU(16.0D - this.renderMaxZ * 16.0D);
             vMaxZ = icon.getInterpolatedV(this.renderMaxX * 16.0D);
             uMaxXCopy = uMaxX;
             uMinXCopy = uMinX;
@@ -102,8 +118,8 @@ public abstract class MixinRenderBlocks_FaceYNegUV {
             vMinZCopy = vMaxZ;
             vMaxZCopy = vMinZ;
         } else if (this.uvRotateBottom == 3) {
-            uMinX = icon.getInterpolatedU(this.renderMinX * 16.0D);
-            uMaxX = icon.getInterpolatedU(this.renderMaxX * 16.0D);
+            uMinX = icon.getInterpolatedU(16.0D - this.renderMaxX * 16.0D);
+            uMaxX = icon.getInterpolatedU(16.0D - this.renderMinX * 16.0D);
             vMinZ = icon.getInterpolatedV(16.0D - this.renderMinZ * 16.0D);
             vMaxZ = icon.getInterpolatedV(16.0D - this.renderMaxZ * 16.0D);
             uMaxXCopy = uMaxX;
@@ -143,5 +159,6 @@ public abstract class MixinRenderBlocks_FaceYNegUV {
             tessellator.addVertexWithUV(xMax, yMin, zMin, uMaxXCopy, vMinZCopy);
             tessellator.addVertexWithUV(xMax, yMin, zMax, uMaxX, vMaxZ);
         }
+        ((BottomFaceUV.Buffer) tessellator).hodgepodge$recordBottom(block, x, z, icon);
     }
 }
