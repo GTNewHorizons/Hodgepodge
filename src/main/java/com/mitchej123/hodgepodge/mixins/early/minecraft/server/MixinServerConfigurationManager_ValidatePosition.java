@@ -2,6 +2,7 @@ package com.mitchej123.hodgepodge.mixins.early.minecraft.server;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagDouble;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.server.management.ServerConfigurationManager;
 import net.minecraftforge.common.util.Constants.NBT;
@@ -25,7 +26,7 @@ public class MixinServerConfigurationManager_ValidatePosition {
     private static Logger logger;
 
     /** A new player is created at the overworld spawn. Keep them there if the saved position can't be used. */
-    @WrapMethod(method = "readPlayerDataFromFile")
+    @WrapMethod(method = "readPlayerDataFromFile", require = 1)
     private NBTTagCompound hodgepodge$validateSavedPosition(EntityPlayerMP player, Operation<NBTTagCompound> original) {
         final int dimension = player.dimension;
         final double x = player.posX;
@@ -50,11 +51,17 @@ public class MixinServerConfigurationManager_ValidatePosition {
         }
         // The player is moved to their saved mount right after login
         final NBTTagCompound mount = tag.getCompoundTag("Riding");
-        if (!validPosition || !hodgepodge$isFinite(mount, "Pos")
-                || !hodgepodge$isFinite(mount, "Motion")
-                || !hodgepodge$isFinite(mount, "Rotation")) {
-            tag.removeTag("Riding");
+        if (!validPosition || !hodgepodge$isFinite(mount, "Pos")) {
+            final NBTTagList position = new NBTTagList();
+            position.appendTag(new NBTTagDouble(player.posX));
+            position.appendTag(new NBTTagDouble(player.posY));
+            position.appendTag(new NBTTagDouble(player.posZ));
+            mount.setTag("Pos", position);
+            mount.setInteger("Dimension", player.dimension);
         }
+        // Missing lists are read as 0
+        if (!hodgepodge$isFinite(mount, "Motion")) mount.removeTag("Motion");
+        if (!hodgepodge$isFinite(mount, "Rotation")) mount.removeTag("Rotation");
         return tag;
     }
 
