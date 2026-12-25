@@ -1594,6 +1594,11 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixCofhTpxCommand)
             .addRequiredMod(TargetedMod.COFH_CORE)
             .setPhase(Phase.EARLY)),
+    COFH_FRIENDS_LIST_FIX(new MixinBuilder("Improve handling of CoFH's friends list")
+            .addCommonMixins("cofhcore.MixinPacketSocial")
+            .setApplyIf(() -> FixesConfig.fixCofhFriendsList)
+            .addRequiredMod(TargetedMod.COFH_CORE)
+            .setPhase(Phase.EARLY)),
 
     // Various Exploits/Fixes
     GC_TIME_COMMAND_FIX(new MixinBuilder("GC Time Fix")
