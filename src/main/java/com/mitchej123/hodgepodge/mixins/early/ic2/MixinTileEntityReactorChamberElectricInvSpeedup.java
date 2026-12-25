@@ -1,7 +1,5 @@
 package com.mitchej123.hodgepodge.mixins.early.ic2;
 
-import java.lang.ref.WeakReference;
-
 import net.minecraft.tileentity.TileEntity;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,17 +17,15 @@ import ic2.core.block.reactor.tileentity.TileEntityReactorChamberElectric;
 public class MixinTileEntityReactorChamberElectricInvSpeedup {
 
     @Unique
-    private WeakReference<TileEntityNuclearReactorElectric> master;
+    private Direction hodgepodge$reactorDirection;
 
     @Inject(method = "getReactor", remap = false, cancellable = true, at = @At(value = "HEAD"))
     public void hodgepodge$onGetReactor(CallbackInfoReturnable<TileEntityNuclearReactorElectric> info) {
-        if (master != null) {
-            TileEntityNuclearReactorElectric ret;
-            if ((ret = master.get()) != null && !ret.isInvalid()) {
-                info.setReturnValue(ret);
-                info.cancel();
-            } else {
-                master = null;
+        if (hodgepodge$reactorDirection != null) {
+            // Same lookup as IC2, starting with the known side
+            TileEntity te = hodgepodge$reactorDirection.applyToTileEntity((TileEntity) (Object) this);
+            if (te instanceof TileEntityNuclearReactorElectric) {
+                info.setReturnValue((TileEntityNuclearReactorElectric) te);
             }
         }
     }
@@ -43,7 +39,7 @@ public class MixinTileEntityReactorChamberElectricInvSpeedup {
     public TileEntity hodgepodge$onGotReactor(Direction thiz, TileEntity te) {
         TileEntity o = thiz.applyToTileEntity(te);
         if (o instanceof TileEntityNuclearReactorElectric) {
-            master = new WeakReference<>((TileEntityNuclearReactorElectric) o);
+            hodgepodge$reactorDirection = thiz;
             return o;
         }
         return null;
