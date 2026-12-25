@@ -40,6 +40,9 @@ public class MixinPacketBuffer {
         } else {
             realLength = shortLength;
         }
+        if (realLength < 0 || realLength > self.readableBytes()) {
+            throw new IOException("NBT length " + realLength + " does not match the data available");
+        }
         byte[] buffer = new byte[realLength];
         self.readBytes(buffer);
         NBTSizeTracker sizeTracker = new NBTSizeTracker(FixesConfig.maxNetworkNbtSizeLimit);
