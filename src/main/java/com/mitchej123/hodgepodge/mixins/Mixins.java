@@ -1229,6 +1229,7 @@ public enum Mixins implements IMixins {
     SHAPED_BLOCK_OUTLINES(new MixinBuilder("Shaped selection outlines and hit areas for vanilla blocks, some collision")
             .addCommonMixins(
                     "minecraft.outlineshapes.MixinBlockAnvil_OutlineShape",
+                    "minecraft.outlineshapes.MixinBlockCauldron_OutlineShape",
                     "minecraft.outlineshapes.MixinBlockDragonEgg_OutlineShape",
                     "minecraft.outlineshapes.MixinBlockEndPortalFrame_OutlineShape",
                     "minecraft.outlineshapes.MixinBlockFence_OutlineShape",
