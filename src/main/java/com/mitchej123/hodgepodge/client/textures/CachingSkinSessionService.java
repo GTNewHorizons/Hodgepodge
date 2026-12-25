@@ -87,7 +87,7 @@ public final class CachingSkinSessionService implements MinecraftSessionService 
         // Pass a clean profile so authlib cannot echo back properties rejected by a secure lookup on failure.
         GameProfile filled = delegate.fillProfileProperties(new GameProfile(playerId, profile.getName()), false);
         Property property = getTexturesProperty(filled);
-        if (property != null && playerId.equals(filled.getId())) {
+        if (property != null && playerId.equals(filled.getId()) && hasValidTextures(filled)) {
             save(playerId, property);
             return filled;
         }
@@ -96,6 +96,14 @@ public final class CachingSkinSessionService implements MinecraftSessionService 
         GameProfile restored = new GameProfile(playerId, profile.getName());
         if (cached != null) restored.getProperties().put(TEXTURES_PROPERTY, cached);
         return restored;
+    }
+
+    private boolean hasValidTextures(GameProfile profile) {
+        try {
+            return !delegate.getTextures(profile, false).isEmpty();
+        } catch (IllegalArgumentException | NullPointerException e) {
+            return false;
+        }
     }
 
     private boolean isLocalPlayer(GameProfile profile) {
