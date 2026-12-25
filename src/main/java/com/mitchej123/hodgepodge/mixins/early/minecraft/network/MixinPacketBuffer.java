@@ -46,7 +46,7 @@ public class MixinPacketBuffer {
         }
         byte[] buffer = new byte[realLength];
         self.readBytes(buffer);
-        NBTSizeTracker sizeTracker = new NetworkNBTSizeTracker(FixesConfig.maxNetworkNbtSizeLimit);
+        NBTSizeTracker sizeTracker = new NetworkNBTSizeTracker(FixesConfig.maxNetworkNbtSizeLimit, realLength);
         if (SpeedupsConfig.poolZlibInstances) {
             return PooledGzipInputStream.readNBT(buffer, sizeTracker);
         }
