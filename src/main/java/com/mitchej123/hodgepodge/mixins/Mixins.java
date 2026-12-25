@@ -782,7 +782,7 @@ public enum Mixins implements IMixins {
             .setPhase(Phase.EARLY)),
     FIX_NBT_ARRAY_SIZE_TRACKING(new MixinBuilder("Count the size of NBT arrays correctly")
             .addCommonMixins("minecraft.nbt.MixinNBTTagArrays_SizeTracking")
-            .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking)
+            .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking || FixesConfig.changeMaxNetworkNbtSizeLimit)
             .setPhase(Phase.EARLY)),
     CHANGE_MAX_NETWORK_NBT_SIZE_LIMIT(new MixinBuilder("Modify the maximum NBT size limit as received from network packets")
             .addCommonMixins(
