@@ -19,6 +19,8 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.AnvilChunkLoader;
 import net.minecraft.world.gen.ChunkProviderServer;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.world.ChunkWatchEvent;
 
 import com.mitchej123.hodgepodge.config.SpeedupsConfig;
 import com.mitchej123.hodgepodge.util.ChunkPosUtil;
@@ -523,6 +525,7 @@ public class ChunkGenScheduler {
                         if (pkt != null) player.playerNetServerHandler.sendPacket(pkt);
                     }
                 }
+                MinecraftForge.EVENT_BUS.post(new ChunkWatchEvent.Watch(chunk.getChunkCoordIntPair(), player));
                 matched = true;
             }
         }
