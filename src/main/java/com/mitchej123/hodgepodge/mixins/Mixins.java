@@ -1101,6 +1101,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.item.MixinItemGlassBottle")
             .setApplyIf(() -> FixesConfig.fixGlassBottleWaterFilling)
             .setPhase(Phase.EARLY)),
+    VALIDATE_WRITABLE_BOOKS(new MixinBuilder("Validate writable books with the same limits as the book screen")
+            .addCommonMixins("minecraft.item.MixinItemWritableBook_Validation")
+            .setApplyIf(() -> FixesConfig.validateWritableBooks)
+            .setPhase(Phase.EARLY)),
     FIX_IOOBE_RENDER_DISTANCE(new MixinBuilder("Fix out of bounds render distance when Optifine/Angelica is uninstalled")
             .addExcludedMod(TargetedMod.OPTIFINE)
             .addExcludedMod(TargetedMod.ANGELICA)
