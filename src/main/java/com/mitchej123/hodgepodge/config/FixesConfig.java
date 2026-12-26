@@ -452,6 +452,11 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixWrongBlockPlacementDistanceCheck;
 
+    @Config.Comment("Validate player positions when players move and when their data is loaded")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean validatePlayerPosition;
+
     @Config.Comment("Fix ghost blocks when breaking blocks instantly")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
