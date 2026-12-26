@@ -482,6 +482,10 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixGlassBottleWaterFilling;
 
+    @Config.Comment("Validate writable books with the same limits as the book screen")
+    @Config.DefaultBoolean(true)
+    public static boolean validateWritableBooks;
+
     @Config.Comment("Fix the player arm swinging when right clicking a fence")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
