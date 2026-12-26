@@ -127,6 +127,16 @@ public enum Mixins implements IMixins {
                     "minecraft.network.MixinNetworkSystem_LoginSessionIndex")
             .setApplyIf(() -> FixesConfig.fixPlayerCloningOnReconnect)
             .setPhase(Phase.EARLY)),
+    CLOSE_WINDOWS_BEFORE_PLAYER_SAVE(new MixinBuilder("Close windows before a player is saved on logout or server stop, or drops items on death")
+            // Thermos moves logout saving to disconnect(), outside the vanilla hook target.
+            .addExcludedMod(TargetedMod.BUKKIT)
+            .addCommonMixins(
+                    "minecraft.entity.player.MixinEntityPlayerMP_CloseWindows",
+                    "minecraft.network.MixinNetHandlerPlayServer_CloseWindows",
+                    "minecraft.server.MixinMinecraftServer_CloseWindows",
+                    "minecraft.server.MixinServerConfigurationManager_CloseWindows")
+            .setApplyIf(() -> FixesConfig.closeWindowsBeforePlayerSave)
+            .setPhase(Phase.EARLY)),
     FIX_INVENTORY_POTION_EFFECT_NUMERALS(new MixinBuilder("Fix potion effects level not displaying properly above a certain value")
             .addClientMixins(
                     "minecraft.gui.MixinInventoryEffectRenderer_FixPotionEffectNumerals",
@@ -785,7 +795,9 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking)
             .setPhase(Phase.EARLY)),
     CHANGE_MAX_NETWORK_NBT_SIZE_LIMIT(new MixinBuilder("Modify the maximum NBT size limit as received from network packets")
-            .addCommonMixins("minecraft.network.MixinPacketBuffer")
+            .addCommonMixins(
+                    "minecraft.network.MixinPacketBuffer",
+                    "minecraft.nbt.MixinNBTTagCompound_SizeTracking")
             .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)
             .setPhase(Phase.EARLY)),
     INCREASE_PACKET_SIZE_LIMIT(new MixinBuilder("Increase the packet size limit from 2MiB to a theoretical maximum of 4GiB")
@@ -1106,6 +1118,10 @@ public enum Mixins implements IMixins {
     FIX_GLASS_BOTTLE_NON_WATER_BLOCKS(new MixinBuilder("Fix Glass Bottles filling with Water from some other Fluid blocks")
             .addCommonMixins("minecraft.item.MixinItemGlassBottle")
             .setApplyIf(() -> FixesConfig.fixGlassBottleWaterFilling)
+            .setPhase(Phase.EARLY)),
+    VALIDATE_WRITABLE_BOOKS(new MixinBuilder("Validate writable books with the same limits as the book screen")
+            .addCommonMixins("minecraft.item.MixinItemWritableBook_Validation")
+            .setApplyIf(() -> FixesConfig.validateWritableBooks)
             .setPhase(Phase.EARLY)),
     FIX_IOOBE_RENDER_DISTANCE(new MixinBuilder("Fix out of bounds render distance when Optifine/Angelica is uninstalled")
             .addExcludedMod(TargetedMod.OPTIFINE)
@@ -2143,6 +2159,11 @@ public enum Mixins implements IMixins {
                     "extrautilities.MixinItemDivisionSigil")
             .setApplyIf(() -> FixesConfig.fixExtraUtilitiesDivisionSigilActivation)
             .addExcludedMod(TargetedMod.ARCHAICFIX)
+            .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
+            .setPhase(Phase.LATE)),
+    FIX_EXTRA_UTILITIES_NETWORK_LIMITS(new MixinBuilder("Read Extra Utilities network data with the same limits as vanilla")
+            .addCommonMixins("extrautilities.MixinXUPacketBase")
+            .setApplyIf(() -> FixesConfig.fixExtraUtilitiesNetworkLimits)
             .addRequiredMod(TargetedMod.EXTRA_UTILITIES)
             .setPhase(Phase.LATE)),
 
