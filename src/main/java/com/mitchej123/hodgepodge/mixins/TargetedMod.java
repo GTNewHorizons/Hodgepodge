@@ -25,6 +25,7 @@ public enum TargetedMod implements ITargetMod {
     BUGTORCH("jss.bugtorch.mixinplugin.BugTorchEarlyMixins", "bugtorch"),
     BUKKIT(null, null, "org.bukkit.World"),
     CANDYCRAFT("candycraftmod"),
+    CHUNKAPI("com.falsepattern.chunk.internal.core.CoreLoadingPlugin", "chunkapi"),
     COFH_CORE("cofh.asm.LoadingPlugin", "CoFHCore"),
     DAMAGE_INDICATORS("DamageIndicatorsMod"),
     DRAGONAPI("Reika.DragonAPI.Auxiliary.DragonAPIASMHandler", "DragonAPI"),

@@ -12,6 +12,8 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 
+import com.mitchej123.hodgepodge.chunkapi.PopulationStateDataManager;
+import com.mitchej123.hodgepodge.config.FixesConfig;
 import com.mitchej123.hodgepodge.config.TweaksConfig;
 
 import ic2.core.Ic2Items;
@@ -26,6 +28,9 @@ public class Common {
     public static void init() {
         if (Compat.isIC2Present()) {
             ic2DispenserBehavior();
+        }
+        if (FixesConfig.trackChunkPopulationState && Compat.isChunkAPIPresent()) {
+            PopulationStateDataManager.register();
         }
     }
 

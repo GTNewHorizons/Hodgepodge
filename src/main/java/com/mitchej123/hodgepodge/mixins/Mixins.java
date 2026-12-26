@@ -663,6 +663,21 @@ public enum Mixins implements IMixins {
                     "minecraft.storage.AccessorAnvilChunkLoaderPendingChunk")
             .setApplyIf(() -> FixesConfig.fixChunkLoadDuringSave)
             .setPhase(Phase.EARLY)),
+    TRACK_CHUNK_POPULATION_STATE(new MixinBuilder("Track which populations wrote into a chunk, to know when it has all its blocks")
+            .addCommonMixins(
+                    "minecraft.world.chunk.MixinChunk_PopulationState",
+                    "minecraft.world.chunk.MixinChunkProviderServer_PopulationState")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState)
+            .setPhase(Phase.EARLY)),
+    SAVE_CHUNK_POPULATION_STATE(new MixinBuilder("Save the population state in the chunk NBT, with ChunkAPI a data manager saves it")
+            .addExcludedMod(TargetedMod.CHUNKAPI)
+            .addCommonMixins("minecraft.storage.MixinAnvilChunkLoader_PopulationState")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState)
+            .setPhase(Phase.EARLY)),
+    TRACK_CHUNK_POPULATION_WRITES(new MixinBuilder("Report writes of populations into chunks that already have all their blocks")
+            .addCommonMixins("minecraft.world.chunk.MixinChunk_TrackPopulationWrites")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState && FixesConfig.trackChunkPopulationWrites)
+            .setPhase(Phase.EARLY)),
     THREADED_WORLDDATA_SAVING(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.storage.MixinMapStorage_threadedIO",
