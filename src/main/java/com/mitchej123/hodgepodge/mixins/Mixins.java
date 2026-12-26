@@ -127,10 +127,11 @@ public enum Mixins implements IMixins {
                     "minecraft.network.MixinNetworkSystem_LoginSessionIndex")
             .setApplyIf(() -> FixesConfig.fixPlayerCloningOnReconnect)
             .setPhase(Phase.EARLY)),
-    CLOSE_WINDOWS_BEFORE_PLAYER_SAVE(new MixinBuilder("Close windows before a player is saved on logout or server stop, or drops items on death")
+    CLOSE_WINDOWS_BEFORE_PLAYER_SAVE(new MixinBuilder("Close windows before a player is saved on logout or server stop, drops items on death or changes dimension")
             // Thermos moves logout saving to disconnect(), outside the vanilla hook target.
             .addExcludedMod(TargetedMod.BUKKIT)
             .addCommonMixins(
+                    "minecraft.entity.player.MixinEntityPlayer_ResetClosedContainer",
                     "minecraft.entity.player.MixinEntityPlayerMP_CloseWindows",
                     "minecraft.network.MixinNetHandlerPlayServer_CloseWindows",
                     "minecraft.server.MixinMinecraftServer_CloseWindows",
@@ -1365,16 +1366,6 @@ public enum Mixins implements IMixins {
     FIX_ITEM_FRAME_DUPE(new MixinBuilder("Fix vanilla item frame duplication.")
             .addCommonMixins("minecraft.entity.MixinEntityItemFrame_FixDupe")
             .setApplyIf(() -> FixesConfig.fixItemFrameDupe)
-            .setPhase(Phase.EARLY)),
-    FIX_CONTAINER_CLOSING(new MixinBuilder("Close open containers before players are saved, dropped or moved to another dimension")
-            // Thermos moves logout saving to disconnect(), outside the vanilla hook target.
-            .addExcludedMod(TargetedMod.BUKKIT)
-            .addCommonMixins(
-                    "minecraft.entity.player.MixinEntityPlayer_ResetClosedContainer",
-                    "minecraft.entity.player.MixinEntityPlayerMP_CloseContainerOnDeath",
-                    "minecraft.server.MixinServerConfigurationManager_CloseContainerOnLogout",
-                    "minecraft.server.MixinMinecraftServer_CloseContainersOnStop")
-            .setApplyIf(() -> FixesConfig.fixContainerClosing)
             .setPhase(Phase.EARLY)),
     REMOVE_EMPTY_STACKS(new MixinBuilder("Remove stacks with a size of 0 or less from the player inventory")
             .addCommonMixins(

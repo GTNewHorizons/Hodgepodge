@@ -16,7 +16,8 @@ public class MixinEntityItemFrame_RejectEmptyStacks {
             method = "interactFirst",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/entity/player/EntityPlayer;getHeldItem()Lnet/minecraft/item/ItemStack;"))
+                    target = "Lnet/minecraft/entity/player/EntityPlayer;getHeldItem()Lnet/minecraft/item/ItemStack;"),
+            require = 1)
     private ItemStack hodgepodge$rejectEmptyStack(ItemStack held) {
         return held != null && held.stackSize <= 0 ? null : held;
     }
