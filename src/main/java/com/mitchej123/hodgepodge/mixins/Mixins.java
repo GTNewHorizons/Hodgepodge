@@ -2251,7 +2251,8 @@ public enum Mixins implements IMixins {
     BIBLIOCRAFT_PACKET_FIX(new MixinBuilder("Packet Fix")
             .addCommonMixins(
                     "bibliocraft.MixinBibliocraftPatchPacketExploits",
-                    "bibliocraft.MixinContainerFancySign")
+                    "bibliocraft.MixinContainerFancySign",
+                    "bibliocraft.MixinTileEntityClock")
             .setApplyIf(() -> FixesConfig.fixBibliocraftPackets)
             .addRequiredMod(TargetedMod.BIBLIOCRAFT)
             .setPhase(Phase.LATE)),
