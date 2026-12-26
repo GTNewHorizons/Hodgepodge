@@ -31,6 +31,9 @@ entity.MinecartCommandBlock.name=命令方块矿车
 
 commands.time.get=当前世界时间为 %s（一天中的时间：%s）
 commands.time.usageWithGet=/time <set|add> <数值> 或 /time get
+commands.hodgepodge.op.usage=/op <玩家> [set [等级]]
+commands.hodgepodge.op.set.success=已将 %s 的管理员权限设为 %s 级
+commands.hodgepodge.op.set.disabled=服务器默认管理员权限至少为 1 级时才能使用 /op set
 
 hodgepodge.soundsmenu.refreshsounds=声音重载
 hodgepodge.bed_respawn.msg=已设置重生点

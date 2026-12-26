@@ -165,6 +165,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.command.MixinCommandTime")
             .setApplyIf(() -> TweaksConfig.addTimeGet)
             .setPhase(Phase.EARLY)),
+    ADD_OP_SET_LEVEL(new MixinBuilder("Add /op <player> set [level]")
+            .addCommonMixins("minecraft.command.MixinCommandOp_SetLevel")
+            .setApplyIf(() -> TweaksConfig.addOpSetLevel)
+            .setPhase(Phase.EARLY)),
     OPTIMIZE_WORLD_UPDATE_LIGHT(new MixinBuilder("Optimize world updateLightByType method")
             .addCommonMixins("minecraft.world.MixinWorld_FixLightUpdateLag")
             .addExcludedMod(TargetedMod.ARCHAICFIX)
