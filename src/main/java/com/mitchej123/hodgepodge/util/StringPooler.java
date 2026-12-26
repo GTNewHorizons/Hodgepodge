@@ -1,6 +1,7 @@
 package com.mitchej123.hodgepodge.util;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -42,52 +43,97 @@ public class StringPooler {
     }
 
     /**
-     * Keeps recently used strings in a table of fixed size, so commonly repeated strings share one instance. It needs
-     * no locks: strings are immutable, and threads racing for a slot can only cause extra copies of a string.
+     * Keeps recently used strings in a table of limited size, so commonly repeated strings share one instance. It needs
+     * no locks for lookups: strings are immutable, and threads racing for a slot can only cause extra copies of a
+     * string.
      */
     static class CachePooler extends StringPooler {
 
-        private static final int BITS = 15;
+        private static final int MIN_BITS = 15;
+        static final int MAX_BITS = 17;
         // A string can be in any of this many neighboring slots
         private static final int WAYS = 4;
-        private static final int MAX_LENGTH = 512;
+        static final int MAX_LENGTH = 512;
 
-        private final String[] table = new String[1 << BITS];
-        // Hashes of the strings in the table, so that looking for a new string does not have to load the others
-        private final int[] hashes = new int[1 << BITS];
+        Table table = new Table(MIN_BITS);
 
         @Override
         public String getString(String s) {
-            // Spreads out similar strings, such as numbered names, which have close hash codes
-            final int hash = s.hashCode() * 0x9E3779B9;
-            final int slot = hash >>> 32 - BITS;
-            if (hashes[slot] == hash) {
-                final String cached = table[slot];
+            final Table table = this.table;
+            final int hash = Table.hash(s);
+            final int slot = hash >>> table.shift;
+            if (table.hashes[slot] == hash) {
+                final String cached = table.strings[slot];
                 if (s.equals(cached)) return cached;
             }
-            return findOrAdd(s, hash, slot);
+            return findOrAdd(table, s, hash, slot);
         }
 
-        private String findOrAdd(String s, int hash, int slot) {
+        private String findOrAdd(Table table, String s, int hash, int slot) {
             if (s.length() > MAX_LENGTH) return s;
             for (int i = 1; i < WAYS; i++) {
-                if (hashes[slot ^ i] == hash) {
-                    final String cached = table[slot ^ i];
+                if (table.hashes[slot ^ i] == hash) {
+                    final String cached = table.strings[slot ^ i];
                     if (s.equals(cached)) return cached;
                 }
             }
-            final int target = findTarget(slot);
-            hashes[target] = hash;
-            table[target] = s;
+            table.add(s, hash, slot);
+            // A small table is faster while there are few strings, and a sparse one keeps nearly all of them shared
+            if (table.shift > 32 - MAX_BITS && table.size.get() > table.strings.length / 4) grow(table);
             return s;
         }
 
-        private int findTarget(int slot) {
-            for (int i = 0; i < WAYS; i++) {
-                if (table[slot ^ i] == null) return slot ^ i;
+        synchronized void grow(Table full) {
+            // Another thread may have replaced it already
+            if (table == full) table = new Table(full);
+        }
+
+        static class Table {
+
+            final String[] strings;
+            // Hashes of the strings, so that looking for a new string does not have to load the others
+            private final int[] hashes;
+            private final int shift;
+            // Number of slots in use, only updated the first time a slot is filled
+            private final AtomicInteger size = new AtomicInteger();
+
+            private Table(int bits) {
+                strings = new String[1 << bits];
+                hashes = new int[1 << bits];
+                shift = 32 - bits;
             }
-            // Replacing a random one lets common strings settle in different slots
-            return slot ^ ThreadLocalRandom.current().nextInt(WAYS);
+
+            /** Copies the strings to a table twice as large */
+            private Table(Table old) {
+                this(33 - old.shift);
+                for (String s : old.strings) {
+                    if (s == null) continue;
+                    final int hash = hash(s);
+                    add(s, hash, hash >>> shift);
+                }
+            }
+
+            private static int hash(String s) {
+                // Spreads out similar strings, such as numbered names, which have close hash codes
+                return s.hashCode() * 0x9E3779B9;
+            }
+
+            private void add(String s, int hash, int slot) {
+                final int target = findTarget(slot);
+                hashes[target] = hash;
+                strings[target] = s;
+            }
+
+            private int findTarget(int slot) {
+                for (int i = 0; i < WAYS; i++) {
+                    if (strings[slot ^ i] == null) {
+                        size.incrementAndGet();
+                        return slot ^ i;
+                    }
+                }
+                // Replacing a random one lets common strings settle in different slots
+                return slot ^ ThreadLocalRandom.current().nextInt(WAYS);
+            }
         }
     }
 
