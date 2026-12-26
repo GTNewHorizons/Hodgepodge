@@ -495,6 +495,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.network.MixinNetHandlerHandshakeTCP_TranslatableKick")
             .setApplyIf(() -> FixesConfig.fixHandshakeStartingKickTranslatable)
             .setPhase(Phase.EARLY)),
+    ANSWER_SERVER_LIST_PING_ONCE(new MixinBuilder("Close a server list connection once its status request and ping are answered")
+            .addCommonMixins("minecraft.network.MixinNetHandlerStatusServer_AnswerOnce")
+            .setApplyIf(() -> FixesConfig.answerServerListPingOnce)
+            .setPhase(Phase.EARLY)),
     FIX_BOGUS_INTEGRATED_SERVER_NPE(new MixinBuilder("Fix bogus FMLProxyPacket NPEs on integrated server crashes")
             .addCommonMixins(
                     "fml.MixinFMLProxyPacket",
