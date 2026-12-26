@@ -105,6 +105,16 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixItemFrameDupe;
 
+    @Config.Comment("Remove stacks with a size of 0 or less from the player inventory and cursor on clicks and don't accept them in item frames")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean removeEmptyStacks;
+
+    @Config.Comment("Prevent players from picking up item entities that are already removed")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixDeadItemPickup;
+
     @Config.Comment("Fix deleting stack when eating mushroom stew")
     @Config.DefaultBoolean(true)
     public static boolean fixEatingStackedStew;
@@ -210,8 +220,8 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixPlayerCloningOnReconnect;
 
-    @Config.Comment("Close a player's windows before saving them on logout or server stop, and before dropping their items on "
-            + "death, so that nothing changes their items afterwards")
+    @Config.Comment("Close a player's windows before saving them on logout or server stop, before dropping their items on "
+            + "death and before changing dimension, so that nothing changes their items afterwards")
     @Config.DefaultBoolean(true)
     public static boolean closeWindowsBeforePlayerSave;
 
