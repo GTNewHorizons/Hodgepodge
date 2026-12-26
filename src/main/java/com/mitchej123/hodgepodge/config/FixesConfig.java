@@ -105,6 +105,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixItemFrameDupe;
 
+    @Config.Comment("Fix vanilla rail duplication when a rail is broken or moved during neighbor updates.")
+    @Config.DefaultBoolean(true)
+    public static boolean fixRailDupe;
+
     @Config.Comment("Fix deleting stack when eating mushroom stew")
     @Config.DefaultBoolean(true)
     public static boolean fixEatingStackedStew;
