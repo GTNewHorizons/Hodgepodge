@@ -988,7 +988,7 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixJourneymapFilePath;
 
-    @Config.Comment("Fix jumpy scrolling in the waypoint manager screen")
+    @Config.Comment("Fix jumpy scrolling in the waypoint manager screen (JourneyMap before 5.2.0 with fixScrollingLists off only)")
     @Config.DefaultBoolean(true)
     public static boolean fixJourneymapJumpyScrolling;
 
