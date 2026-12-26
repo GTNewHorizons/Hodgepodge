@@ -2251,6 +2251,13 @@ public enum Mixins implements IMixins {
             .addRequiredMod(TargetedMod.WITCHERY)
             .addRequiredMod(TargetedMod.ENDLESSIDS)
             .setPhase(Phase.LATE)),
+    FIX_WITCHERY_BIOME_CHANGE_SYNC(new MixinBuilder("Sync Witchery biome changes without resending full chunks to the entire dimension")
+            .addCommonMixins(
+                    "witchery.MixinRiteClimateChange_BiomeSync",
+                    "witchery.MixinBrewActionBiomeChange_BiomeSync")
+            .setApplyIf(() -> FixesConfig.fixWitcheryBiomeChangeSync)
+            .addRequiredMod(TargetedMod.WITCHERY)
+            .setPhase(Phase.LATE)),
     FIX_WITCHERY_HOTBAR_SELECTION_HEIGHT(new MixinBuilder("Draw the full selection frame on Witchery's vampire hotbar")
             .addClientMixins("witchery.MixinClientEvents_HotbarSelectionHeight")
             .setApplyIf(() -> FixesConfig.fixHotbarSelectionHeight)

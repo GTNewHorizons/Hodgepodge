@@ -1138,6 +1138,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixWitcheryEid;
 
+    @Config.Comment("Sync Witchery biome changes to watching players with a lightweight biome packet instead of resending full chunks to the entire dimension")
+    @Config.DefaultBoolean(true)
+    public static boolean fixWitcheryBiomeChangeSync;
+
     // Xaero's Minimap
     @Config.Comment("Fixes the player entity dot rendering when arrow is chosen")
     @Config.DefaultBoolean(true)

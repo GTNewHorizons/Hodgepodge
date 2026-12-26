@@ -16,5 +16,6 @@ public class NetworkHandler {
         instance.registerMessage(BatchedDescriptionHandler.class, BatchedDescriptionPacket.class, 1, Side.CLIENT);
         instance.registerMessage(MessageChangeDifficulty.class, MessageChangeDifficulty.class, 2, Side.CLIENT);
         instance.registerMessage(MessagePotionDuration.class, MessagePotionDuration.class, 3, Side.CLIENT);
+        instance.registerMessage(MessageChunkBiomeSync.class, MessageChunkBiomeSync.class, 4, Side.CLIENT);
     }
 }
