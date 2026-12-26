@@ -498,6 +498,10 @@ public enum Mixins implements IMixins {
                     "fml.MixinFMLEmbeddedChannel_SendFailures")
             .setApplyIf(() -> FixesConfig.fixFMLSharedChannelSendFailures)
             .setPhase(Phase.EARLY)),
+    SKIP_DUPLICATE_WORLD_BACKUP(new MixinBuilder("Make only one Forge world backup per world load")
+            .addCommonMixins("fml.MixinZipperUtil_BackupOncePerLoad")
+            .setApplyIf(() -> FixesConfig.skipDuplicateWorldBackup)
+            .setPhase(Phase.EARLY)),
     FIX_LAG_ON_INVENTORY_SYNC(new MixinBuilder("Fix inventory sync lag")
             .addCommonMixins("minecraft.inventory.MixinInventoryCrafting")
             .setApplyIf(() -> FixesConfig.fixInventorySyncLag)
@@ -619,6 +623,10 @@ public enum Mixins implements IMixins {
     OPTIMIZE_JAR_DISCOVERER(new MixinBuilder("Reduce FML jar discovery regex overhead")
             .addCommonMixins("fml.MixinJarDiscoverer")
             .setApplyIf(() -> SpeedupsConfig.optimizeJarDiscovererRegexOverhead)
+            .setPhase(Phase.EARLY)),
+    FAST_WORLD_BACKUP(new MixinBuilder("Speed up Forge world backups")
+            .addCommonMixins("fml.MixinZipperUtil_FastCompression")
+            .setApplyIf(() -> SpeedupsConfig.fastWorldBackup)
             .setPhase(Phase.EARLY)),
     SQUASH_BED_ERROR_MESSAGE(new MixinBuilder()
             .addClientMixins("minecraft.network.MixinNetHandlerPlayClient_SquashBedMessages")

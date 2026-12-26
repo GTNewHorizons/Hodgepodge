@@ -48,6 +48,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixFMLSharedChannelSendFailures;
 
+    @Config.Comment("Skips ChunkAPI backups, only when Forge has already made one on this world load attempt.")
+    @Config.DefaultBoolean(true)
+    public static boolean skipDuplicateWorldBackup;
+
     @Config.Comment("Patch Forge's @Optional.Interface processor to also strip Signature attribute entries (fixes TypeNotPresentException from Class.getGenericInterfaces when an optional interface's mod is missing)")
     @Config.DefaultBoolean(true)
     public static boolean fixForgeOptionalInterfaceSignature;
