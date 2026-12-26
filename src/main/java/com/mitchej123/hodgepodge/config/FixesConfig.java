@@ -191,6 +191,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixHandshakeStartingKickTranslatable;
 
+    @Config.Comment("Answer one status request and one ping per server list connection and then close it, like later Minecraft versions")
+    @Config.DefaultBoolean(true)
+    public static boolean answerServerListPingOnce;
+
     @Config.Comment("Fix the bug that makes fireballs stop moving when chunk unloads")
     @Config.DefaultBoolean(true)
     public static boolean fixImmobileFireballs;
