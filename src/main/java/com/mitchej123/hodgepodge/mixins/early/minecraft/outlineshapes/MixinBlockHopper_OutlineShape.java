@@ -34,6 +34,9 @@ public abstract class MixinBlockHopper_OutlineShape implements IBlockWithOutline
             hodgepodge$parts(getBoundingBox(0.75, 0.25, 0.375, 1, 0.5, 0.625)) };
     @Unique
     private static final OutlineShape[] hodgepodge$SHAPES = new OutlineShape[hodgepodge$PARTS.length];
+    @Unique
+    private static final OutlineShape hodgepodge$BOWL_FILLING = OutlineShape
+            .of(getBoundingBox(0.125, 0.625, 0.125, 0.875, 1, 0.875));
 
     static {
         for (int i = 0; i < hodgepodge$PARTS.length; i++) hodgepodge$SHAPES[i] = OutlineShape.of(hodgepodge$PARTS[i]);
@@ -60,6 +63,11 @@ public abstract class MixinBlockHopper_OutlineShape implements IBlockWithOutline
             return OutlineShape.EMPTY;
         }
         return hodgepodge$SHAPES[hodgepodge$facing(world, x, y, z)];
+    }
+
+    @Override
+    public OutlineShape getInteractionShape(World world, int x, int y, int z) {
+        return hodgepodge$BOWL_FILLING;
     }
 
     @Inject(method = "addCollisionBoxesToList", at = @At("HEAD"), cancellable = true)
