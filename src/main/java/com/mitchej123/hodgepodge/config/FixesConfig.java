@@ -225,6 +225,11 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixPlayerCloningOnReconnect;
 
+    @Config.Comment("Close a player's windows before saving them on logout or server stop, and before dropping their items on "
+            + "death, so that nothing changes their items afterwards")
+    @Config.DefaultBoolean(true)
+    public static boolean closeWindowsBeforePlayerSave;
+
     @Config.Comment("Prevents crash if server sends itemStack with index larger than client's container")
     @Config.DefaultBoolean(true)
     public static boolean fixNetHandlerPlayClientHandleSetSlot;
@@ -347,7 +352,7 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean logHugeChat;
 
-    @Config.Comment("The maximum NBT size limit in bytes when received as a network packet, the vanilla value is 2097152 (2 MiB).")
+    @Config.Comment("The maximum memory in bytes that NBT received as a network packet can use. Vanilla allows 2097152 (2 MiB), but only counts the data itself.")
     @Config.RangeInt(min = 1024, max = 1024 * 1024 * 1024)
     @Config.DefaultInt(256 * 1024 * 1024)
     public static int maxNetworkNbtSizeLimit;
@@ -496,6 +501,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean fixGlassBottleWaterFilling;
+
+    @Config.Comment("Validate writable books with the same limits as the book screen")
+    @Config.DefaultBoolean(true)
+    public static boolean validateWritableBooks;
 
     @Config.Comment("Fix the player arm swinging when right clicking a fence")
     @Config.DefaultBoolean(true)
@@ -802,6 +811,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixCofhNullByteArray;
 
+    @Config.Comment("Improve handling of COFH's friends list")
+    @Config.DefaultBoolean(true)
+    public static boolean fixCofhFriendsList;
+
     // Extra TiC
 
     @Config.Comment("Disable ExtraTic's Integration with Metallurgy 3 Precious Materials Module: (Brass, Silver, Electrum & Platinum)")
@@ -893,6 +906,10 @@ public class FixesConfig {
     @Config.Comment("Fix Division Sigil not activating with enchantment tables and beacons from other mods")
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesDivisionSigilActivation;
+
+    @Config.Comment("Read Extra Utilities network data with the same limits as vanilla")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesNetworkLimits;
 
     // Galacticraft
 
