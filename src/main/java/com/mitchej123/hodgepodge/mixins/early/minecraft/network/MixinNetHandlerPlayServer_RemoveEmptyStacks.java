@@ -27,11 +27,16 @@ public class MixinNetHandlerPlayServer_RemoveEmptyStacks {
             method = "processClickWindow",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/inventory/Container;slotClick(IIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;"))
+                    target = "Lnet/minecraft/inventory/Container;slotClick(IIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;"),
+            require = 1)
     private ItemStack hodgepodge$removeEmptyStacks(Container container, int slotId, int button, int mode,
-            EntityPlayer player, Operation<ItemStack> original, @Share("removed") LocalBooleanRef removed) {
+            EntityPlayer player, Operation<ItemStack> original, @Share("reject") LocalBooleanRef reject) {
+        // Before the click too, as a hotbar swap can move an empty stack straight into a crafting grid
+        boolean removed = hodgepodge$removeEmptyStacks(player.inventory);
         final ItemStack result = original.call(container, slotId, button, mode, player);
-        removed.set(hodgepodge$removeEmptyStacks(player.inventory));
+        removed |= hodgepodge$removeEmptyStacks(player.inventory);
+        // If the click opened another window, the client would never confirm and that window would ignore clicks
+        reject.set(removed && player.openContainer == container);
         return result;
     }
 
@@ -40,9 +45,10 @@ public class MixinNetHandlerPlayServer_RemoveEmptyStacks {
             method = "processClickWindow",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/item/ItemStack;areItemStacksEqual(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z"))
-    private boolean hodgepodge$rejectClientResult(boolean matches, @Share("removed") LocalBooleanRef removed) {
-        return matches && !removed.get();
+                    target = "Lnet/minecraft/item/ItemStack;areItemStacksEqual(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z"),
+            require = 1)
+    private boolean hodgepodge$rejectClientResult(boolean matches, @Share("reject") LocalBooleanRef reject) {
+        return matches && !reject.get();
     }
 
     @Unique

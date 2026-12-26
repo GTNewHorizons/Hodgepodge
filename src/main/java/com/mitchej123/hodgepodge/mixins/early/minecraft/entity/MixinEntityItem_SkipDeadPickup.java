@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinEntityItem_SkipDeadPickup extends Entity {
 
     // A hopper that takes the item only marks the entity as dead, its stack stays until the entity is removed
-    @Inject(method = "onCollideWithPlayer", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "onCollideWithPlayer", at = @At("HEAD"), cancellable = true, require = 1)
     private void hodgepodge$skipDeadItem(EntityPlayer player, CallbackInfo ci) {
         if (this.isDead) ci.cancel();
     }
