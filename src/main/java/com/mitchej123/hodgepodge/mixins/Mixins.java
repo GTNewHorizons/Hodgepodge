@@ -1082,6 +1082,12 @@ public enum Mixins implements IMixins {
                     "minecraft.fastload.MixinChunk_KeepPlayersOnUnload")
             .setApplyIf(() -> SpeedupsConfig.throttleChunkGeneration)
             .setPhase(Phase.EARLY)),
+    FAST_BLOCK_CHANGE_TRACKING(new MixinBuilder()
+            .addCommonMixins(
+                    "minecraft.server.AccessorPlayerManager",
+                    "minecraft.server.MixinPlayerInstance_FastBlockChangeTracking")
+            .setApplyIf(() -> SpeedupsConfig.fastBlockChangeTracking)
+            .setPhase(Phase.EARLY)),
     FAST_CHUNK_SENDING(new MixinBuilder("Removes hard caps on chunk sending speed")
             .addCommonMixins("minecraft.fastload.MixinEntityPlayerMP")
             .setApplyIf(() -> SpeedupsConfig.fastChunkHandling)
