@@ -332,7 +332,7 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean logHugeChat;
 
-    @Config.Comment("The maximum NBT size limit in bytes when received as a network packet, the vanilla value is 2097152 (2 MiB).")
+    @Config.Comment("The maximum memory in bytes that NBT received as a network packet can use. Vanilla allows 2097152 (2 MiB), but only counts the data itself.")
     @Config.RangeInt(min = 1024, max = 1024 * 1024 * 1024)
     @Config.DefaultInt(256 * 1024 * 1024)
     public static int maxNetworkNbtSizeLimit;
@@ -786,6 +786,10 @@ public class FixesConfig {
     @Config.Comment("Fix NBTTagSmartByteArray sending null to NBTTagByteArray causing NPE when saving chunks")
     @Config.DefaultBoolean(true)
     public static boolean fixCofhNullByteArray;
+
+    @Config.Comment("Improve handling of COFH's friends list")
+    @Config.DefaultBoolean(true)
+    public static boolean fixCofhFriendsList;
 
     // Extra TiC
 

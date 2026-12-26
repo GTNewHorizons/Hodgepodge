@@ -785,7 +785,9 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking)
             .setPhase(Phase.EARLY)),
     CHANGE_MAX_NETWORK_NBT_SIZE_LIMIT(new MixinBuilder("Modify the maximum NBT size limit as received from network packets")
-            .addCommonMixins("minecraft.network.MixinPacketBuffer")
+            .addCommonMixins(
+                    "minecraft.network.MixinPacketBuffer",
+                    "minecraft.nbt.MixinNBTTagCompound_SizeTracking")
             .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)
             .setPhase(Phase.EARLY)),
     INCREASE_PACKET_SIZE_LIMIT(new MixinBuilder("Increase the packet size limit from 2MiB to a theoretical maximum of 4GiB")
@@ -1227,6 +1229,7 @@ public enum Mixins implements IMixins {
     SHAPED_BLOCK_OUTLINES(new MixinBuilder("Shaped selection outlines and hit areas for vanilla blocks, some collision")
             .addCommonMixins(
                     "minecraft.outlineshapes.MixinBlockAnvil_OutlineShape",
+                    "minecraft.outlineshapes.MixinBlockCauldron_OutlineShape",
                     "minecraft.outlineshapes.MixinBlockDragonEgg_OutlineShape",
                     "minecraft.outlineshapes.MixinBlockEndPortalFrame_OutlineShape",
                     "minecraft.outlineshapes.MixinBlockFence_OutlineShape",
@@ -1591,6 +1594,11 @@ public enum Mixins implements IMixins {
     COFH_COMMAND_TPX_FIX(new MixinBuilder("Fix logic of /cofh tpx")
             .addCommonMixins("cofhcore.MixinCoFHCommandTpxFix")
             .setApplyIf(() -> FixesConfig.fixCofhTpxCommand)
+            .addRequiredMod(TargetedMod.COFH_CORE)
+            .setPhase(Phase.EARLY)),
+    COFH_FRIENDS_LIST_FIX(new MixinBuilder("Improve handling of CoFH's friends list")
+            .addCommonMixins("cofhcore.MixinPacketSocial")
+            .setApplyIf(() -> FixesConfig.fixCofhFriendsList)
             .addRequiredMod(TargetedMod.COFH_CORE)
             .setPhase(Phase.EARLY)),
 
