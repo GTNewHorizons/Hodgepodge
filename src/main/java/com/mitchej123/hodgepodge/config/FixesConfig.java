@@ -598,6 +598,16 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixResetRainAndThunder;
 
+    @Config.Comment("Update WorldClient.skylightSubtracted each tick so night and weather properly darken entity shadows, water overlay, and vignette")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixClientSkylightSubtracted;
+
+    @Config.Comment("Send raw thunder strength on player join/dimension change to avoid double-weighting and sync client WorldInfo.isThundering()")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixThunderSync;
+
     @Config.Comment("Make a deep copy when sending objects from the data watcher to the client in SinglePlayer")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
