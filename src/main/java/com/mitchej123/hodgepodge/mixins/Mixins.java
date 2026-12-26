@@ -888,6 +888,9 @@ public enum Mixins implements IMixins {
                     "minecraft.storage.MixinAnvilChunkLoader_FastChunkWrite")
             .setApplyIf(() -> SpeedupsConfig.speedupChunkCompression)
             .setPhase(Phase.EARLY)),
+    POOL_COMPRESSED_STREAM_TOOLS_GZIP(new MixinBuilder("Pool Deflater instances in CompressedStreamTools")
+            .addCommonMixins("minecraft.nbt.MixinCompressedStreamTools")
+            .setApplyIf(() -> SpeedupsConfig.poolZlibInstances)
     SPEEDUP_SESSION_LOCK_CHECK(new MixinBuilder("On world save, check session.lock once per tick instead of once per saved chunk")
             .addCommonMixins("minecraft.storage.MixinAnvilChunkLoader_SessionLockCheck")
             .setApplyIf(() -> SpeedupsConfig.speedupSessionLockCheck)
