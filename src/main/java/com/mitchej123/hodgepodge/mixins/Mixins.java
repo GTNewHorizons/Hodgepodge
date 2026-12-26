@@ -795,7 +795,9 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking)
             .setPhase(Phase.EARLY)),
     CHANGE_MAX_NETWORK_NBT_SIZE_LIMIT(new MixinBuilder("Modify the maximum NBT size limit as received from network packets")
-            .addCommonMixins("minecraft.network.MixinPacketBuffer")
+            .addCommonMixins(
+                    "minecraft.network.MixinPacketBuffer",
+                    "minecraft.nbt.MixinNBTTagCompound_SizeTracking")
             .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)
             .setPhase(Phase.EARLY)),
     INCREASE_PACKET_SIZE_LIMIT(new MixinBuilder("Increase the packet size limit from 2MiB to a theoretical maximum of 4GiB")
@@ -1110,6 +1112,10 @@ public enum Mixins implements IMixins {
     FIX_GLASS_BOTTLE_NON_WATER_BLOCKS(new MixinBuilder("Fix Glass Bottles filling with Water from some other Fluid blocks")
             .addCommonMixins("minecraft.item.MixinItemGlassBottle")
             .setApplyIf(() -> FixesConfig.fixGlassBottleWaterFilling)
+            .setPhase(Phase.EARLY)),
+    VALIDATE_WRITABLE_BOOKS(new MixinBuilder("Validate writable books with the same limits as the book screen")
+            .addCommonMixins("minecraft.item.MixinItemWritableBook_Validation")
+            .setApplyIf(() -> FixesConfig.validateWritableBooks)
             .setPhase(Phase.EARLY)),
     FIX_IOOBE_RENDER_DISTANCE(new MixinBuilder("Fix out of bounds render distance when Optifine/Angelica is uninstalled")
             .addExcludedMod(TargetedMod.OPTIFINE)
