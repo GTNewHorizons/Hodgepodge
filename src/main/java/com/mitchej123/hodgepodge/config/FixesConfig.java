@@ -191,6 +191,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixHandshakeStartingKickTranslatable;
 
+    @Config.Comment("Answer one status request and one ping per server list connection and then close it, like later Minecraft versions")
+    @Config.DefaultBoolean(true)
+    public static boolean answerServerListPingOnce;
+
     @Config.Comment("Fix the bug that makes fireballs stop moving when chunk unloads")
     @Config.DefaultBoolean(true)
     public static boolean fixImmobileFireballs;
@@ -248,6 +252,10 @@ public class FixesConfig {
     @Config.Comment("Allow some mods to properly fetch the player skin")
     @Config.DefaultBoolean(true)
     public static boolean fixPlayerSkinFetching;
+
+    @Config.Comment("Cache the local player's skin texture profile to disk by UUID so skins and capes still load offline from assets/skins")
+    @Config.DefaultBoolean(true)
+    public static boolean cacheLocalPlayerSkinProfile;
 
     @Config.Comment("Preserve the order of quads in terrain pass 1")
     @Config.DefaultBoolean(true)
