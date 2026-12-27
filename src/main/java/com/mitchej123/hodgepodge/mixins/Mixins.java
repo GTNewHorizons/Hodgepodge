@@ -127,10 +127,11 @@ public enum Mixins implements IMixins {
                     "minecraft.network.MixinNetworkSystem_LoginSessionIndex")
             .setApplyIf(() -> FixesConfig.fixPlayerCloningOnReconnect)
             .setPhase(Phase.EARLY)),
-    CLOSE_WINDOWS_BEFORE_PLAYER_SAVE(new MixinBuilder("Close windows before a player is saved on logout or server stop, or drops items on death")
+    CLOSE_WINDOWS_BEFORE_PLAYER_SAVE(new MixinBuilder("Close windows before a player is saved on logout or server stop, drops items on death or changes dimension")
             // Thermos moves logout saving to disconnect(), outside the vanilla hook target.
             .addExcludedMod(TargetedMod.BUKKIT)
             .addCommonMixins(
+                    "minecraft.entity.player.MixinEntityPlayer_ResetClosedContainer",
                     "minecraft.entity.player.MixinEntityPlayerMP_CloseWindows",
                     "minecraft.network.MixinNetHandlerPlayServer_CloseWindows",
                     "minecraft.server.MixinMinecraftServer_CloseWindows",
@@ -494,6 +495,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.network.MixinNetHandlerHandshakeTCP_TranslatableKick")
             .setApplyIf(() -> FixesConfig.fixHandshakeStartingKickTranslatable)
             .setPhase(Phase.EARLY)),
+    ANSWER_SERVER_LIST_PING_ONCE(new MixinBuilder("Close a server list connection once its status request and ping are answered")
+            .addCommonMixins("minecraft.network.MixinNetHandlerStatusServer_AnswerOnce")
+            .setApplyIf(() -> FixesConfig.answerServerListPingOnce)
+            .setPhase(Phase.EARLY)),
     FIX_BOGUS_INTEGRATED_SERVER_NPE(new MixinBuilder("Fix bogus FMLProxyPacket NPEs on integrated server crashes")
             .addCommonMixins(
                     "fml.MixinFMLProxyPacket",
@@ -777,6 +782,11 @@ public enum Mixins implements IMixins {
                     "minecraft.render.MixinThreadDownloadImageData")
             .setApplyIf(() -> FixesConfig.fixPlayerSkinFetching)
             .setPhase(Phase.EARLY)),
+    CACHE_LOCAL_PLAYER_SKIN_PROFILE(
+            new MixinBuilder("Cache the local player's skin profile properties to disk for offline use")
+                    .addClientMixins("minecraft.client.MixinSkinManager_CacheLocalProfile")
+                    .setApplyIf(() -> FixesConfig.cacheLocalPlayerSkinProfile)
+                    .setPhase(Phase.EARLY)),
     VALIDATE_PACKET_ENCODING_BEFORE_SENDING(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.packets.MixinDataWatcher",
@@ -795,10 +805,13 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking)
             .setPhase(Phase.EARLY)),
     CHANGE_MAX_NETWORK_NBT_SIZE_LIMIT(new MixinBuilder("Modify the maximum NBT size limit as received from network packets")
-            .addCommonMixins(
-                    "minecraft.network.MixinPacketBuffer",
-                    "minecraft.nbt.MixinNBTTagCompound_SizeTracking")
+            .addCommonMixins("minecraft.network.MixinPacketBuffer")
             .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)
+            .setPhase(Phase.EARLY)),
+    TRACK_NETWORK_NBT_COMPOUND_SIZE(new MixinBuilder("Count compound overhead in network NBT")
+            .addCommonMixins("minecraft.nbt.MixinNBTTagCompound_SizeTracking")
+            .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)
+            .addExcludedMod(TargetedMod.DRAGONAPI)
             .setPhase(Phase.EARLY)),
     INCREASE_PACKET_SIZE_LIMIT(new MixinBuilder("Increase the packet size limit from 2MiB to a theoretical maximum of 4GiB")
             .addCommonMixins(
@@ -1371,6 +1384,16 @@ public enum Mixins implements IMixins {
     FIX_ITEM_FRAME_DUPE(new MixinBuilder("Fix vanilla item frame duplication.")
             .addCommonMixins("minecraft.entity.MixinEntityItemFrame_FixDupe")
             .setApplyIf(() -> FixesConfig.fixItemFrameDupe)
+            .setPhase(Phase.EARLY)),
+    REMOVE_EMPTY_STACKS(new MixinBuilder("Remove stacks with a size of 0 or less from the player inventory")
+            .addCommonMixins(
+                    "minecraft.network.MixinNetHandlerPlayServer_RemoveEmptyStacks",
+                    "minecraft.entity.MixinEntityItemFrame_RejectEmptyStacks")
+            .setApplyIf(() -> FixesConfig.removeEmptyStacks)
+            .setPhase(Phase.EARLY)),
+    FIX_DEAD_ITEM_PICKUP(new MixinBuilder("Prevent players from picking up item entities that are already removed")
+            .addCommonMixins("minecraft.entity.MixinEntityItem_SkipDeadPickup")
+            .setApplyIf(() -> FixesConfig.fixDeadItemPickup)
             .setPhase(Phase.EARLY)),
     FIX_ENTITY_NAME_LOCALIZATION(new MixinBuilder()
             .addCommonMixins(
