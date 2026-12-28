@@ -474,6 +474,10 @@ public enum Mixins implements IMixins {
             .addClientMixins("minecraft.render.MixinEffectRenderer")
             .setApplyIf(() -> TweaksConfig.increaseParticleLimit)
             .setPhase(Phase.EARLY)),
+    FIX_LIT_PARTICLES_INTERP_POS(new MixinBuilder("Update EntityFX.interpPos before rendering layer-3 lit particles")
+            .addClientMixins("minecraft.render.MixinEffectRenderer_LitParticlesInterpPos")
+            .setApplyIf(() -> FixesConfig.fixLitParticlesInterpPos)
+            .setPhase(Phase.EARLY)),
     ENLARGE_POTION_ARRAY(new MixinBuilder("Make the Potion array larger")
             .addCommonMixins("minecraft.potion.MixinPotion")
             .addExcludedMod(TargetedMod.ENDLESSIDS)
