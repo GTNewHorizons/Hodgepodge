@@ -730,6 +730,10 @@ public enum Mixins implements IMixins {
             .addClientMixins("forge.MixinGuiIngameForge_HotbarSelectionHeight")
             .setApplyIf(() -> FixesConfig.fixHotbarSelectionHeight)
             .setPhase(Phase.EARLY)),
+    FIX_MOUNTED_FOOD_BAR(new MixinBuilder()
+            .addClientMixins("forge.MixinGuiIngameForge_MountedFood")
+            .setApplyIf(() -> FixesConfig.fixMountedFoodBar)
+            .setPhase(Phase.EARLY)),
     FIX_OPENGUIHANDLER_WINDOWID(new MixinBuilder("Fix OpenGuiHandler")
             .addCommonMixins("fml.MixinOpenGuiHandler")
             .setApplyIf(() -> FixesConfig.fixForgeOpenGuiHandlerWindowId)
