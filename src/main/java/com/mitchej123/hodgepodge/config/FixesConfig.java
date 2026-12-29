@@ -115,6 +115,16 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixItemFrameDupe;
 
+    @Config.Comment("Remove stacks with a size of 0 or less from the player inventory and cursor on clicks and don't accept them in item frames")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean removeEmptyStacks;
+
+    @Config.Comment("Prevent players from picking up item entities that are already removed")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixDeadItemPickup;
+
     @Config.Comment("Fix deleting stack when eating mushroom stew")
     @Config.DefaultBoolean(true)
     public static boolean fixEatingStackedStew;
@@ -122,6 +132,10 @@ public class FixesConfig {
     @Config.Comment("Fix a class name typo in MinecraftForge's initialize method")
     @Config.DefaultBoolean(true)
     public static boolean fixEffectRendererClassTypo;
+
+    @Config.Comment("Update EntityFX.interpPos before rendering layer-3 lit particles so they do not lag one frame behind camera movement")
+    @Config.DefaultBoolean(true)
+    public static boolean fixLitParticlesInterpPos;
 
     @Config.Comment("Fix enchantment levels not displaying properly above a certain value")
     @Config.DefaultBoolean(true)
@@ -191,6 +205,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixHandshakeStartingKickTranslatable;
 
+    @Config.Comment("Answer one status request and one ping per server list connection and then close it, like later Minecraft versions")
+    @Config.DefaultBoolean(true)
+    public static boolean answerServerListPingOnce;
+
     @Config.Comment("Fix the bug that makes fireballs stop moving when chunk unloads")
     @Config.DefaultBoolean(true)
     public static boolean fixImmobileFireballs;
@@ -220,6 +238,11 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixPlayerCloningOnReconnect;
 
+    @Config.Comment("Close a player's windows before saving them on logout or server stop, before dropping their items on "
+            + "death and before changing dimension, so that nothing changes their items afterwards")
+    @Config.DefaultBoolean(true)
+    public static boolean closeWindowsBeforePlayerSave;
+
     @Config.Comment("Prevents crash if server sends itemStack with index larger than client's container")
     @Config.DefaultBoolean(true)
     public static boolean fixNetHandlerPlayClientHandleSetSlot;
@@ -243,6 +266,10 @@ public class FixesConfig {
     @Config.Comment("Allow some mods to properly fetch the player skin")
     @Config.DefaultBoolean(true)
     public static boolean fixPlayerSkinFetching;
+
+    @Config.Comment("Cache the local player's skin texture profile to disk by UUID so skins and capes still load offline from assets/skins")
+    @Config.DefaultBoolean(true)
+    public static boolean cacheLocalPlayerSkinProfile;
 
     @Config.Comment("Preserve the order of quads in terrain pass 1")
     @Config.DefaultBoolean(true)
@@ -272,12 +299,8 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixPotionLimit;
 
-    @Config.Comment({
-            "Show potion durations longer than 27 minutes correctly instead of freezing at 27:18 or showing **:**.",
-            "The vanilla effect packet truncates the duration to a short, so the real value is sent in a separate Hodgepodge packet.",
-            "Requires the mod on both sides; vanilla clients keep the vanilla behaviour." })
+    @Config.Comment({ "Properly sync with the client potion durations longer than 27 minutes" })
     @Config.DefaultBoolean(true)
-    @Config.RequiresMcRestart
     public static boolean fixLongPotionDuration;
 
     @Config.Comment("Display timers longer than an hour as h:mm:ss instead of vanilla's unbounded mm:ss")
@@ -342,7 +365,7 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean logHugeChat;
 
-    @Config.Comment("The maximum NBT size limit in bytes when received as a network packet, the vanilla value is 2097152 (2 MiB).")
+    @Config.Comment("The maximum memory in bytes that NBT received as a network packet can use. Vanilla allows 2097152 (2 MiB), but only counts the data itself.")
     @Config.RangeInt(min = 1024, max = 1024 * 1024 * 1024)
     @Config.DefaultInt(256 * 1024 * 1024)
     public static int maxNetworkNbtSizeLimit;
@@ -457,6 +480,11 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixWrongBlockPlacementDistanceCheck;
 
+    @Config.Comment("Validate player positions when players move and when their data is loaded")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean validatePlayerPosition;
+
     @Config.Comment("Fix ghost blocks when breaking blocks instantly")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
@@ -491,6 +519,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean fixGlassBottleWaterFilling;
+
+    @Config.Comment("Validate writable books with the same limits as the book screen")
+    @Config.DefaultBoolean(true)
+    public static boolean validateWritableBooks;
 
     @Config.Comment("Fix the player arm swinging when right clicking a fence")
     @Config.DefaultBoolean(true)
@@ -797,6 +829,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixCofhNullByteArray;
 
+    @Config.Comment("Improve handling of COFH's friends list")
+    @Config.DefaultBoolean(true)
+    public static boolean fixCofhFriendsList;
+
     // Extra TiC
 
     @Config.Comment("Disable ExtraTic's Integration with Metallurgy 3 Precious Materials Module: (Brass, Silver, Electrum & Platinum)")
@@ -888,6 +924,10 @@ public class FixesConfig {
     @Config.Comment("Fix Division Sigil not activating with enchantment tables and beacons from other mods")
     @Config.DefaultBoolean(true)
     public static boolean fixExtraUtilitiesDivisionSigilActivation;
+
+    @Config.Comment("Read Extra Utilities network data with the same limits as vanilla")
+    @Config.DefaultBoolean(true)
+    public static boolean fixExtraUtilitiesNetworkLimits;
 
     // Galacticraft
 
