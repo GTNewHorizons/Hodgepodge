@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mitchej123.hodgepodge.config.FixesConfig;
 import com.mitchej123.hodgepodge.mixins.interfaces.S1DPacketEntityEffectExt;
 
 @Mixin(NetHandlerPlayClient.class)
@@ -28,6 +29,6 @@ public class MixinNetHandlerPlayClient_LongPotionDuration {
                     value = "INVOKE",
                     target = "Lnet/minecraft/network/play/server/S1DPacketEntityEffect;func_149429_c()Z"))
     private boolean setMaxDuration(boolean original) {
-        return false;
+        return !FixesConfig.fixLongPotionDuration && original;
     }
 }
