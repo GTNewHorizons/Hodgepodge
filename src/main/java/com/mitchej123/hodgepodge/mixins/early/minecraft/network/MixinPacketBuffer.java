@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 import com.mitchej123.hodgepodge.config.FixesConfig;
 import com.mitchej123.hodgepodge.config.SpeedupsConfig;
+import com.mitchej123.hodgepodge.util.NetworkNBTSizeTracker;
 import com.mitchej123.hodgepodge.util.PooledGzipInputStream;
 import com.mitchej123.hodgepodge.util.PooledGzipOutputStream;
 
@@ -40,9 +41,12 @@ public class MixinPacketBuffer {
         } else {
             realLength = shortLength;
         }
+        if (realLength < 0 || realLength > self.readableBytes()) {
+            throw new IOException("NBT length " + realLength + " does not match the data available");
+        }
         byte[] buffer = new byte[realLength];
         self.readBytes(buffer);
-        NBTSizeTracker sizeTracker = new NBTSizeTracker(FixesConfig.maxNetworkNbtSizeLimit);
+        NBTSizeTracker sizeTracker = new NetworkNBTSizeTracker(FixesConfig.maxNetworkNbtSizeLimit, realLength);
         if (SpeedupsConfig.poolZlibInstances) {
             return PooledGzipInputStream.readNBT(buffer, sizeTracker);
         }
