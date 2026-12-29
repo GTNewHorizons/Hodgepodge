@@ -474,6 +474,10 @@ public enum Mixins implements IMixins {
             .addClientMixins("minecraft.render.MixinEffectRenderer")
             .setApplyIf(() -> TweaksConfig.increaseParticleLimit)
             .setPhase(Phase.EARLY)),
+    FIX_LIT_PARTICLES_INTERP_POS(new MixinBuilder("Update EntityFX.interpPos before rendering layer-3 lit particles")
+            .addClientMixins("minecraft.render.MixinEffectRenderer_LitParticlesInterpPos")
+            .setApplyIf(() -> FixesConfig.fixLitParticlesInterpPos)
+            .setPhase(Phase.EARLY)),
     ENLARGE_POTION_ARRAY(new MixinBuilder("Make the Potion array larger")
             .addCommonMixins("minecraft.potion.MixinPotion")
             .addExcludedMod(TargetedMod.ENDLESSIDS)
@@ -805,10 +809,13 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking)
             .setPhase(Phase.EARLY)),
     CHANGE_MAX_NETWORK_NBT_SIZE_LIMIT(new MixinBuilder("Modify the maximum NBT size limit as received from network packets")
-            .addCommonMixins(
-                    "minecraft.network.MixinPacketBuffer",
-                    "minecraft.nbt.MixinNBTTagCompound_SizeTracking")
+            .addCommonMixins("minecraft.network.MixinPacketBuffer")
             .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)
+            .setPhase(Phase.EARLY)),
+    TRACK_NETWORK_NBT_COMPOUND_SIZE(new MixinBuilder("Count compound overhead in network NBT")
+            .addCommonMixins("minecraft.nbt.MixinNBTTagCompound_SizeTracking")
+            .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)
+            .addExcludedMod(TargetedMod.DRAGONAPI)
             .setPhase(Phase.EARLY)),
     INCREASE_PACKET_SIZE_LIMIT(new MixinBuilder("Increase the packet size limit from 2MiB to a theoretical maximum of 4GiB")
             .addCommonMixins(
@@ -1110,6 +1117,12 @@ public enum Mixins implements IMixins {
     FIX_INSTANT_MINE_GHOST_BLOCKS(new MixinBuilder()
             .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_FixInstantMineGhostBlock")
             .setApplyIf(() -> FixesConfig.fixInstantMineGhostBlocks)
+            .setPhase(Phase.EARLY)),
+    VALIDATE_PLAYER_POSITION(new MixinBuilder("Validate player positions")
+            .addCommonMixins(
+                    "minecraft.network.MixinNetHandlerPlayServer_ValidatePosition",
+                    "minecraft.server.MixinServerConfigurationManager_ValidatePosition")
+            .setApplyIf(() -> FixesConfig.validatePlayerPosition)
             .setPhase(Phase.EARLY)),
     MOVED_TOO_QUICKLY_THRESHOLD(new MixinBuilder("Override the 'moved too quickly' server-side speed check threshold")
             .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_DisableMovedTooQuickly")

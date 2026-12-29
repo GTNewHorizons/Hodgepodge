@@ -123,6 +123,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixEffectRendererClassTypo;
 
+    @Config.Comment("Update EntityFX.interpPos before rendering layer-3 lit particles so they do not lag one frame behind camera movement")
+    @Config.DefaultBoolean(true)
+    public static boolean fixLitParticlesInterpPos;
+
     @Config.Comment("Fix enchantment levels not displaying properly above a certain value")
     @Config.DefaultBoolean(true)
     public static boolean fixEnchantmentNumerals;
@@ -469,6 +473,11 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean fixWrongBlockPlacementDistanceCheck;
+
+    @Config.Comment("Validate player positions when players move and when their data is loaded")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean validatePlayerPosition;
 
     @Config.Comment("Fix ghost blocks when breaking blocks instantly")
     @Config.DefaultBoolean(true)
