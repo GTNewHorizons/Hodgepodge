@@ -124,6 +124,10 @@ public class SpeedupsConfig {
     @Config.RequiresMcRestart
     public static boolean speedupChunkUnload;
 
+    @Config.Comment("Unload dimensions that stay empty (no loaded chunks, forced chunks, or players) and do not keep spawn loaded. [Requires speedupChunkUnload]")
+    @Config.DefaultBoolean(true)
+    public static boolean unloadEmptyDimensions;
+
     @Config.Comment("Spread chunk generation across ticks to reduce server stalls when players move through ungenerated terrain. ")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart

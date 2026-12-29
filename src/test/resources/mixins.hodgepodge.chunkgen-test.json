@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": [
     "fastload.MixinChunkProviderServer_EntityGuard",
-    "fastload.MixinChunkProviderServer_DeferPopulation"
+    "fastload.MixinChunkProviderServer_DeferPopulation",
+    "fastload.MixinChunkProviderServer_FastUnload"
   ]
 }
