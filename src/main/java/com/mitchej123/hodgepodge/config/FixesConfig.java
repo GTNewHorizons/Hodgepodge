@@ -16,6 +16,16 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixChunkLoadDuringSave;
 
+    @Config.Comment("Track which populations wrote into a chunk and save it in the chunk NBT. A chunk only has all its blocks once its own, west, north and north-west populations ran, mods can check this before reading it")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean trackChunkPopulationState;
+
+    @Config.Comment("Report writes of populations into chunks that already have all their blocks, which happens when a feature reaches beyond the chunks its population owns, so mods can update what they read from those chunks. [Requires trackChunkPopulationState]")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean trackChunkPopulationWrites;
+
     @Config.Comment("Fix Vanilla IOOBE when rendering chunks at a distance larger than 16")
     @Config.DefaultBoolean(true)
     public static boolean fixVanillaIOOBERenderDistance;
