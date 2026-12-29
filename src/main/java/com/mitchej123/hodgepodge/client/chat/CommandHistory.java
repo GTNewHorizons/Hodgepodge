@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.zip.CRC32;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
@@ -107,7 +108,7 @@ public final class CommandHistory {
     }
 
     private static File serverHistoryFile(Minecraft minecraft, String serverName) {
-        return historyFile(minecraft, SERVER_DIRECTORY, PathSanitizer.sanitizeFileName(serverName));
+        return historyFile(minecraft, SERVER_DIRECTORY, serverName);
     }
 
     private static File historyFile(Minecraft minecraft, String kindDirectory, String baseName) {
@@ -116,7 +117,18 @@ public final class CommandHistory {
                 LOCAL_DATA_DIRECTORY,
                 HISTORY_DIRECTORY,
                 kindDirectory,
-                baseName + HISTORY_FILE_EXTENSION);
+                // shortHash prevents sanitized name collisions
+                PathSanitizer.sanitizePortableFileName(baseName + "-" + shortHash(baseName) + HISTORY_FILE_EXTENSION));
+    }
+
+    /**
+     * Gives a short hexadecimal hash of a text.
+     */
+    private static String shortHash(String text) {
+        final CRC32 crc = new CRC32();
+        final byte[] textBytes = text.getBytes(StandardCharsets.UTF_8);
+        crc.update(textBytes, 0, textBytes.length);
+        return String.format("%04x", crc.getValue() & 0xFFFFL);
     }
 
     @SuppressWarnings({ "UnstableApiUsage", "BlockingMethodInNonBlockingContext" })

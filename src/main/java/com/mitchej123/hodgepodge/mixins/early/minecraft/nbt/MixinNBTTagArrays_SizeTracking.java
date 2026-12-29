@@ -1,0 +1,21 @@
+package com.mitchej123.hodgepodge.mixins.early.minecraft.nbt;
+
+import net.minecraft.nbt.NBTTagByteArray;
+import net.minecraft.nbt.NBTTagIntArray;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+import com.llamalad7.mixinextras.sugar.Local;
+
+@Mixin({ NBTTagByteArray.class, NBTTagIntArray.class })
+public class MixinNBTTagArrays_SizeTracking {
+
+    @ModifyArg(
+            method = "func_152446_a",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NBTSizeTracker;func_152450_a(J)V", ordinal = 1))
+    private long hodgepodge$countArraySize(long size, @Local(ordinal = 1) int length) {
+        return ((Object) this instanceof NBTTagIntArray ? 32L : 8L) * length;
+    }
+}
