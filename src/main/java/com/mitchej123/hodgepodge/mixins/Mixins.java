@@ -1280,6 +1280,14 @@ public enum Mixins implements IMixins {
             .addClientMixins("minecraft.command.MixinHideDeprecatedIdNotice")
             .setApplyIf(() -> TweaksConfig.hideDeprecatedIdNotice)
             .setPhase(Phase.EARLY)),
+    FIX_RAIL_DOUBLE_DROPS(new MixinBuilder()
+            .addCommonMixins("minecraft.block.MixinBlockRailBase_FixDoubleDrops")
+            .setApplyIf(() -> FixesConfig.fixRailDoubleDrops)
+            .setPhase(Phase.EARLY)),
+    FIX_DOOR_DOUBLE_DROPS(new MixinBuilder()
+            .addCommonMixins("minecraft.block.MixinBlockDoor_FixDoubleDrops")
+            .setApplyIf(() -> FixesConfig.fixDoorDoubleDrops)
+            .setPhase(Phase.EARLY)),
     FIX_PISTON_OUT_OF_BOUNDS(new MixinBuilder()
             .addCommonMixins("minecraft.block.MixinTileEntityPiston", "minecraft.block.MixinBlockPistonBase", "minecraft.item.MixinItemPiston")
             .setApplyIf(() -> FixesConfig.fixInvalidPistonCrashes)

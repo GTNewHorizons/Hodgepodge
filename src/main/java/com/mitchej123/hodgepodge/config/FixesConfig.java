@@ -83,6 +83,10 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixDisconnectScreenLayout;
 
+    @Config.Comment("Fix doors dropping twice in some cases")
+    @Config.DefaultBoolean(true)
+    public static boolean fixDoorDoubleDrops;
+
     @Config.Comment("Prevents crash if server sends container with wrong itemStack size")
     @Config.DefaultBoolean(true)
     public static boolean fixContainerPutStacksInSlots;
@@ -298,6 +302,10 @@ public class FixesConfig {
     @Config.Comment("Fix potions >= 128")
     @Config.DefaultBoolean(true)
     public static boolean fixPotionLimit;
+
+    @Config.Comment("Fix powered, detector and activator rails dropping twice in some cases")
+    @Config.DefaultBoolean(true)
+    public static boolean fixRailDoubleDrops;
 
     @Config.Comment({ "Properly sync with the client potion durations longer than 27 minutes" })
     @Config.DefaultBoolean(true)
