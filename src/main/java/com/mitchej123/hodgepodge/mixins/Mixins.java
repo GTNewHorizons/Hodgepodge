@@ -302,11 +302,8 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixEntityAttributesRange)
             .setPhase(Phase.EARLY)),
     FIX_LONG_POTION_DURATION(new MixinBuilder("Fix Potion Durations Longer Than 27 Minutes")
-            .addCommonMixins(
-                    "minecraft.packets.MixinS1DPacketEntityEffect_LongDuration",
-                    "minecraft.network.MixinNetHandlerPlayServer_LongPotionDuration",
-                    "minecraft.potion.PotionEffectAccessor")
-            .setApplyIf(() -> FixesConfig.fixLongPotionDuration)
+            .addCommonMixins("minecraft.packets.MixinS1DPacketEntityEffect_LongPotionDuration")
+            .addClientMixins("minecraft.network.MixinNetHandlerPlayClient_LongPotionDuration")
             .setPhase(Phase.EARLY)),
     FIX_LONG_TIMER_FORMAT(new MixinBuilder("Show Timers Longer Than An Hour As h:mm:ss")
             .addClientMixins("minecraft.gui.MixinStringUtils_LongTimer")
@@ -466,6 +463,15 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.world.MixinWorldProvider_FixResetRainAndThunder")
             .setApplyIf(() -> FixesConfig.fixResetRainAndThunder)
             .setPhase(Phase.EARLY)),
+    FIX_CLIENT_SKYLIGHT_SUBTRACTED(new MixinBuilder()
+            .addClientMixins("minecraft.client.MixinWorldClient_UpdateSkylightSubtracted")
+            .setApplyIf(() -> FixesConfig.fixClientSkylightSubtracted)
+            .setPhase(Phase.EARLY)),
+    FIX_THUNDER_SYNC(new MixinBuilder()
+            .addCommonMixins("minecraft.server.MixinServerConfigurationManager_FixThunderSync")
+            .addClientMixins("minecraft.network.MixinNetHandlerPlayClient_SyncThundering")
+            .setApplyIf(() -> FixesConfig.fixThunderSync)
+            .setPhase(Phase.EARLY)),
     FIX_EATING_STACKED_STEW(new MixinBuilder("Stacked Mushroom Stew Eating Fix")
             .addCommonMixins("minecraft.item.MixinItemSoup")
             .setApplyIf(() -> FixesConfig.fixEatingStackedStew)
@@ -473,6 +479,10 @@ public enum Mixins implements IMixins {
     INCREASE_PARTICLE_LIMIT(new MixinBuilder()
             .addClientMixins("minecraft.render.MixinEffectRenderer")
             .setApplyIf(() -> TweaksConfig.increaseParticleLimit)
+            .setPhase(Phase.EARLY)),
+    FIX_LIT_PARTICLES_INTERP_POS(new MixinBuilder("Update EntityFX.interpPos before rendering layer-3 lit particles")
+            .addClientMixins("minecraft.render.MixinEffectRenderer_LitParticlesInterpPos")
+            .setApplyIf(() -> FixesConfig.fixLitParticlesInterpPos)
             .setPhase(Phase.EARLY)),
     ENLARGE_POTION_ARRAY(new MixinBuilder("Make the Potion array larger")
             .addCommonMixins("minecraft.potion.MixinPotion")
@@ -668,6 +678,21 @@ public enum Mixins implements IMixins {
                     "minecraft.storage.AccessorAnvilChunkLoaderPendingChunk")
             .setApplyIf(() -> FixesConfig.fixChunkLoadDuringSave)
             .setPhase(Phase.EARLY)),
+    TRACK_CHUNK_POPULATION_STATE(new MixinBuilder("Track which populations wrote into a chunk, to know when it has all its blocks")
+            .addCommonMixins(
+                    "minecraft.world.chunk.MixinChunk_PopulationState",
+                    "minecraft.world.chunk.MixinChunkProviderServer_PopulationState")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState)
+            .setPhase(Phase.EARLY)),
+    SAVE_CHUNK_POPULATION_STATE(new MixinBuilder("Save the population state in the chunk NBT, with ChunkAPI a data manager saves it")
+            .addExcludedMod(TargetedMod.CHUNKAPI)
+            .addCommonMixins("minecraft.storage.MixinAnvilChunkLoader_PopulationState")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState)
+            .setPhase(Phase.EARLY)),
+    TRACK_CHUNK_POPULATION_WRITES(new MixinBuilder("Report writes of populations into chunks that already have all their blocks")
+            .addCommonMixins("minecraft.world.chunk.MixinChunk_TrackPopulationWrites")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState && FixesConfig.trackChunkPopulationWrites)
+            .setPhase(Phase.EARLY)),
     THREADED_WORLDDATA_SAVING(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.storage.MixinMapStorage_threadedIO",
@@ -729,6 +754,10 @@ public enum Mixins implements IMixins {
     FIX_HOTBAR_SELECTION_HEIGHT(new MixinBuilder("Draw the full hotbar selection frame")
             .addClientMixins("forge.MixinGuiIngameForge_HotbarSelectionHeight")
             .setApplyIf(() -> FixesConfig.fixHotbarSelectionHeight)
+            .setPhase(Phase.EARLY)),
+    FIX_MOUNTED_FOOD_BAR(new MixinBuilder()
+            .addClientMixins("forge.MixinGuiIngameForge_MountedFood")
+            .setApplyIf(() -> FixesConfig.fixMountedFoodBar)
             .setPhase(Phase.EARLY)),
     FIX_OPENGUIHANDLER_WINDOWID(new MixinBuilder("Fix OpenGuiHandler")
             .addCommonMixins("fml.MixinOpenGuiHandler")
@@ -805,10 +834,13 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking || FixesConfig.changeMaxNetworkNbtSizeLimit)
             .setPhase(Phase.EARLY)),
     CHANGE_MAX_NETWORK_NBT_SIZE_LIMIT(new MixinBuilder("Modify the maximum NBT size limit as received from network packets")
-            .addCommonMixins(
-                    "minecraft.network.MixinPacketBuffer",
-                    "minecraft.nbt.MixinNBTTagCompound_SizeTracking")
+            .addCommonMixins("minecraft.network.MixinPacketBuffer")
             .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)
+            .setPhase(Phase.EARLY)),
+    TRACK_NETWORK_NBT_COMPOUND_SIZE(new MixinBuilder("Count compound overhead in network NBT")
+            .addCommonMixins("minecraft.nbt.MixinNBTTagCompound_SizeTracking")
+            .setApplyIf(() -> FixesConfig.changeMaxNetworkNbtSizeLimit)
+            .addExcludedMod(TargetedMod.DRAGONAPI)
             .setPhase(Phase.EARLY)),
     INCREASE_PACKET_SIZE_LIMIT(new MixinBuilder("Increase the packet size limit from 2MiB to a theoretical maximum of 4GiB")
             .addCommonMixins(
@@ -1110,6 +1142,12 @@ public enum Mixins implements IMixins {
     FIX_INSTANT_MINE_GHOST_BLOCKS(new MixinBuilder()
             .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_FixInstantMineGhostBlock")
             .setApplyIf(() -> FixesConfig.fixInstantMineGhostBlocks)
+            .setPhase(Phase.EARLY)),
+    VALIDATE_PLAYER_POSITION(new MixinBuilder("Validate player positions")
+            .addCommonMixins(
+                    "minecraft.network.MixinNetHandlerPlayServer_ValidatePosition",
+                    "minecraft.server.MixinServerConfigurationManager_ValidatePosition")
+            .setApplyIf(() -> FixesConfig.validatePlayerPosition)
             .setPhase(Phase.EARLY)),
     MOVED_TOO_QUICKLY_THRESHOLD(new MixinBuilder("Override the 'moved too quickly' server-side speed check threshold")
             .addCommonMixins("minecraft.network.MixinNetHandlerPlayServer_DisableMovedTooQuickly")
