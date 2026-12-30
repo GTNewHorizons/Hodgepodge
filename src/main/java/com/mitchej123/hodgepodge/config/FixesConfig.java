@@ -73,6 +73,10 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixDisconnectScreenLayout;
 
+    @Config.Comment("Fix doors dropping twice in some cases")
+    @Config.DefaultBoolean(true)
+    public static boolean fixDoorDoubleDrops;
+
     @Config.Comment("Prevents crash if server sends container with wrong itemStack size")
     @Config.DefaultBoolean(true)
     public static boolean fixContainerPutStacksInSlots;
@@ -96,6 +100,10 @@ public class FixesConfig {
     @Config.Comment("Use current player positions for entity tracking range checks so teleported players become visible")
     @Config.DefaultBoolean(true)
     public static boolean fixPlayerTrackingAfterTeleport;
+
+    @Config.Comment("Hold the player in place after a teleport until their chunk has arrived, so they don't sink into the ground and get stuck")
+    @Config.DefaultBoolean(true)
+    public static boolean fixStuckAfterTeleport;
 
     @Config.Comment("Fix duplicate sounds from playing when closing a gui.")
     @Config.DefaultBoolean(true)
@@ -284,6 +292,10 @@ public class FixesConfig {
     @Config.Comment("Fix potions >= 128")
     @Config.DefaultBoolean(true)
     public static boolean fixPotionLimit;
+
+    @Config.Comment("Fix powered, detector and activator rails dropping twice in some cases")
+    @Config.DefaultBoolean(true)
+    public static boolean fixRailDoubleDrops;
 
     @Config.Comment({
             "Show potion durations longer than 27 minutes correctly instead of freezing at 27:18 or showing **:**.",
