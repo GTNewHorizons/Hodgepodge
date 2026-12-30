@@ -111,6 +111,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixPlayerTrackingAfterTeleport;
 
+    @Config.Comment("Hold the player in place after a teleport until their chunk has arrived, so they don't sink into the ground and get stuck")
+    @Config.DefaultBoolean(true)
+    public static boolean fixStuckAfterTeleport;
+
     @Config.Comment("Fix duplicate sounds from playing when closing a gui.")
     @Config.DefaultBoolean(true)
     public static boolean fixDuplicateSounds;
