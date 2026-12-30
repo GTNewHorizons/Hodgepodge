@@ -42,6 +42,10 @@ public class SpeedupsConfig {
     @Config.RequiresMcRestart
     public static boolean optimizeJarDiscovererRegexOverhead;
 
+    @Config.Comment("Use a faster compression level for Forge backups.")
+    @Config.DefaultBoolean(true)
+    public static boolean fastWorldBackup;
+
     @Config.Comment("Optimize texture loading")
     @Config.DefaultBoolean(true)
     public static boolean optimizeTextureLoading;
