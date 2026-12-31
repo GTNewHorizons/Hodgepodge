@@ -124,6 +124,11 @@ public class SpeedupsConfig {
     @Config.RequiresMcRestart
     public static boolean speedupChunkUnload;
 
+    @Config.Comment("Speed up tracking of changed blocks when many blocks change in the same chunk, e.g. during world generation")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fastBlockChangeTracking;
+
     @Config.Comment("Spread chunk generation across ticks to reduce server stalls when players move through ungenerated terrain. ")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
