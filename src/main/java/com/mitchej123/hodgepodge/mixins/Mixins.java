@@ -1129,6 +1129,10 @@ public enum Mixins implements IMixins {
                     "minecraft.fastload.MixinChunk_KeepPlayersOnUnload")
             .setApplyIf(() -> SpeedupsConfig.throttleChunkGeneration)
             .setPhase(Phase.EARLY)),
+    PRIORITIZE_NEARBY_CHUNKS(new MixinBuilder("Send nearby chunks first")
+            .addCommonMixins("minecraft.fastload.MixinEntityPlayerMP_ChunkSendOrder")
+            .setApplyIf(() -> true)
+            .setPhase(Phase.EARLY)),
     FAST_CHUNK_SENDING(new MixinBuilder("Removes hard caps on chunk sending speed")
             .addCommonMixins("minecraft.fastload.MixinEntityPlayerMP")
             .setApplyIf(() -> SpeedupsConfig.fastChunkHandling)
