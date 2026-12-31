@@ -2,7 +2,6 @@ package com.mitchej123.hodgepodge.mixins.early.minecraft.fastload;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 
-import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,10 +13,8 @@ import com.mitchej123.hodgepodge.util.ChunkPosUtil;
 public class MixinEntityPlayerMP_ChunkSendOrder {
 
     // Run before fastChunkHandling can replace the vanilla sender at this same field access
-    @Dynamic("localOnUpdate is added by Player-API")
-    @SuppressWarnings("target")
     @Inject(
-            method = { "onUpdate()V", "localOnUpdate()V" },
+            method = "onUpdate",
             at = @At(
                     value = "FIELD",
                     target = "Lnet/minecraft/entity/player/EntityPlayerMP;loadedChunks:Ljava/util/List;",
