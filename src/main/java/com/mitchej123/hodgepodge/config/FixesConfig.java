@@ -324,6 +324,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixResizableFullscreen;
 
+    @Config.Comment("Only use a server resource pack on the server that sent it: ignore one sent before the join, store each download under its own address, and unload it on leaving even if a later download failed")
+    @Config.DefaultBoolean(true)
+    public static boolean fixServerResourcePackLifetime;
+
     @Config.Comment("Fix resource pack folder not opening on Windows if file path has a space")
     @Config.DefaultBoolean(true)
     public static boolean fixResourcePackOpening;

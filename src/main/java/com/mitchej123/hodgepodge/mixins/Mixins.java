@@ -92,6 +92,12 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.world.MixinWorldServer_SimulationDistanceThermosFix")
             .setApplyIf(() -> FixesConfig.addSimulationDistance_WIP)
             .setPhase(Phase.EARLY)),
+    FIX_SERVER_RESOURCEPACK_LIFETIME(new MixinBuilder("Only use a server resource pack on the server that sent it")
+            .addClientMixins(
+                    "minecraft.network.MixinNetHandlerPlayClient_ServerPackBeforeJoin",
+                    "minecraft.client.MixinResourcePackRepository_ServerPackLifetime")
+            .setApplyIf(() -> FixesConfig.fixServerResourcePackLifetime)
+            .setPhase(Phase.EARLY)),
     FIX_RESOURCEPACK_FOLDER_OPENING(new MixinBuilder("Fix resource pack folder sometimes not opening on windows")
             .addClientMixins("minecraft.gui.MixinGuiScreenResourcePacks")
             .setApplyIf(() -> FixesConfig.fixResourcePackOpening)
