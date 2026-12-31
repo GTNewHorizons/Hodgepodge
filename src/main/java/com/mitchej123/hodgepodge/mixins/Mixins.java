@@ -96,6 +96,12 @@ public enum Mixins implements IMixins {
             .addClientMixins("minecraft.gui.MixinGuiScreenResourcePacks")
             .setApplyIf(() -> FixesConfig.fixResourcePackOpening)
             .setPhase(Phase.EARLY)),
+    FIX_SERVER_RESOURCEPACK_PROMPT(new MixinBuilder("Remember a declined server resource pack and only download packs over http or https")
+            .addClientMixins(
+                    "minecraft.network.MixinNetHandlerPlayClient$1_ResourcePackPrompt",
+                    "minecraft.client.MixinResourcePackRepository_ServerPackAddress")
+            .setApplyIf(() -> FixesConfig.fixServerResourcePackPrompt)
+            .setPhase(Phase.EARLY)),
     FIX_ENCHANTMENT_LEVEL_NUMERALS(new MixinBuilder("Fix enchantment levels not displaying properly above a certain value")
             .addCommonMixins("minecraft.potion.MixinEnchantment_FixRomanNumerals")
             .setApplyIf(() -> FixesConfig.fixEnchantmentNumerals || TweaksConfig.arabicNumbersForEnchantsPotions)
