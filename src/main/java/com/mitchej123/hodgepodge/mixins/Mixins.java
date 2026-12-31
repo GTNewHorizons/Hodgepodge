@@ -456,6 +456,12 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.entity.MixinEntityTrackerEntry_PlayerTrackingRange")
             .setApplyIf(() -> FixesConfig.fixPlayerTrackingAfterTeleport)
             .setPhase(Phase.EARLY)),
+    FIX_STUCK_AFTER_TELEPORT(new MixinBuilder("Wait for the chunk after a teleport")
+            .addClientMixins(
+                    "minecraft.client.MixinEntityClientPlayerMP_WaitForChunk",
+                    "minecraft.network.MixinNetHandlerPlayClient_WaitForChunk")
+            .setApplyIf(() -> FixesConfig.fixStuckAfterTeleport)
+            .setPhase(Phase.EARLY)),
     CONFIGURABLE_PORTAL_RATIO(new MixinBuilder("Make Nether portal travel ratio configurable")
             .addCommonMixins("minecraft.world.MixinWorldProviderHell")
             .setPhase(Phase.EARLY)),
@@ -1279,6 +1285,14 @@ public enum Mixins implements IMixins {
     HIDE_DEPRECATED_ID_NOTICE(new MixinBuilder()
             .addClientMixins("minecraft.command.MixinHideDeprecatedIdNotice")
             .setApplyIf(() -> TweaksConfig.hideDeprecatedIdNotice)
+            .setPhase(Phase.EARLY)),
+    FIX_RAIL_DOUBLE_DROPS(new MixinBuilder()
+            .addCommonMixins("minecraft.block.MixinBlockRailBase_FixDoubleDrops")
+            .setApplyIf(() -> FixesConfig.fixRailDoubleDrops)
+            .setPhase(Phase.EARLY)),
+    FIX_DOOR_DOUBLE_DROPS(new MixinBuilder()
+            .addCommonMixins("minecraft.block.MixinBlockDoor_FixDoubleDrops")
+            .setApplyIf(() -> FixesConfig.fixDoorDoubleDrops)
             .setPhase(Phase.EARLY)),
     FIX_PISTON_OUT_OF_BOUNDS(new MixinBuilder()
             .addCommonMixins("minecraft.block.MixinTileEntityPiston", "minecraft.block.MixinBlockPistonBase", "minecraft.item.MixinItemPiston")
@@ -2319,7 +2333,8 @@ public enum Mixins implements IMixins {
     BIBLIOCRAFT_PACKET_FIX(new MixinBuilder("Packet Fix")
             .addCommonMixins(
                     "bibliocraft.MixinBibliocraftPatchPacketExploits",
-                    "bibliocraft.MixinContainerFancySign")
+                    "bibliocraft.MixinContainerFancySign",
+                    "bibliocraft.MixinTileEntityClock")
             .setApplyIf(() -> FixesConfig.fixBibliocraftPackets)
             .addRequiredMod(TargetedMod.BIBLIOCRAFT)
             .setPhase(Phase.LATE)),

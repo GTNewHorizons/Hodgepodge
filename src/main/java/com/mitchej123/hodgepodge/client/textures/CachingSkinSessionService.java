@@ -15,8 +15,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.Iterables;
 import com.google.gson.Gson;
@@ -141,7 +143,9 @@ public final class CachingSkinSessionService implements MinecraftSessionService 
 
     private String load(UUID playerId) {
         synchronized (lock) {
-            String value = readLocked().get(playerId.toString());
+            Map<String, String> profiles = readLocked();
+            if (profiles == null) return null;
+            String value = profiles.get(playerId.toString());
             return value == null || value.isEmpty() ? null : value;
         }
     }
@@ -150,7 +154,7 @@ public final class CachingSkinSessionService implements MinecraftSessionService 
         String key = playerId.toString();
         synchronized (lock) {
             Map<String, String> profiles = readLocked();
-            if (value.equals(profiles.get(key))) {
+            if (profiles == null || value.equals(profiles.get(key))) {
                 return;
             }
             profiles.put(key, value);
@@ -162,19 +166,29 @@ public final class CachingSkinSessionService implements MinecraftSessionService 
         String key = playerId.toString();
         synchronized (lock) {
             Map<String, String> profiles = readLocked();
-            if (profiles.remove(key) != null) {
+            if (profiles != null && profiles.remove(key) != null) {
                 writeLocked(profiles);
             }
         }
     }
 
-    private Map<String, String> readLocked() {
-        if (!Files.isRegularFile(cacheFile)) return new HashMap<>();
+    private @Nullable Map<String, String> readLocked() {
+        if (!Files.isRegularFile(cacheFile)) return Files.notExists(cacheFile) ? new HashMap<>() : null;
+
+        // Read first so Gson cannot turn an I/O failure into a parse error and trigger a cache rebuild
+        String json;
         try (BufferedReader reader = Files.newBufferedReader(cacheFile, StandardCharsets.UTF_8)) {
-            Map<String, String> loaded = GSON.fromJson(reader, PROFILES_TYPE);
-            if (loaded != null) return loaded;
-        } catch (IOException | JsonParseException e) {
+            json = IOUtils.toString(reader);
+        } catch (IOException e) {
             LOGGER.warn("Failed to read cached skin profiles from {}", cacheFile, e);
+            return null;
+        }
+
+        try {
+            Map<String, String> loaded = GSON.fromJson(json, PROFILES_TYPE);
+            if (loaded != null) return loaded;
+        } catch (JsonParseException e) {
+            LOGGER.warn("Failed to parse cached skin profiles from {}", cacheFile, e);
         }
         return new HashMap<>();
     }
