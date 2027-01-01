@@ -55,6 +55,7 @@ public class ChunkGenScheduler {
     private final Long2ByteMap statusMap = new Long2ByteOpenHashMap();
     private final Long2IntMap entryTickMap = new Long2IntOpenHashMap();
     private final LongList populationQueue = new LongArrayList();
+    private boolean deferringPopulate = false;
     private int populationDepth = 0;
     private int terrainCount = 0;
     private final ChunkGenBudget budget = new ChunkGenBudget();
@@ -141,6 +142,21 @@ public class ChunkGenScheduler {
                 chunkRefCount.remove(packed);
                 pendingGenSet.remove(packed);
             }
+        }
+    }
+
+    public boolean isDeferringPopulate() {
+        return deferringPopulate;
+    }
+
+    /** Runs a chunk load whose populate() calls are queued instead of run synchronously and unbudgeted. */
+    private void loadWithDeferredPopulate(Runnable load) {
+        final boolean previous = deferringPopulate;
+        deferringPopulate = true;
+        try {
+            load.run();
+        } finally {
+            deferringPopulate = previous;
         }
     }
 
@@ -319,7 +335,7 @@ public class ChunkGenScheduler {
             chunkRefCount.remove(packed);
 
             final long before = System.nanoTime();
-            loadCallback.loadChunk(cx, cz, tempPlayers);
+            loadWithDeferredPopulate(() -> loadCallback.loadChunk(cx, cz, tempPlayers));
             budget.recordTerrainGen(System.nanoTime() - before);
             totalGen++;
         }
@@ -481,7 +497,7 @@ public class ChunkGenScheduler {
                 }
 
                 final long before = System.nanoTime();
-                cps.provideChunk(nx, nz);
+                loadWithDeferredPopulate(() -> cps.provideChunk(nx, nz));
                 budget.recordTerrainGen(System.nanoTime() - before);
                 filled++;
             }
@@ -601,7 +617,7 @@ public class ChunkGenScheduler {
                 final int nz = cz + dz;
                 final long nk = ChunkPosUtil.toLong(nx, nz);
                 if (loadedChunkHashMap.getValueByKey(nk) == null) {
-                    cps.provideChunk(nx, nz);
+                    loadWithDeferredPopulate(() -> cps.provideChunk(nx, nz));
                     neighborsFilled++;
                 }
             }
