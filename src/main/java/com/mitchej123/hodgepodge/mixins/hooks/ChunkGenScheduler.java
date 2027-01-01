@@ -379,6 +379,17 @@ public class ChunkGenScheduler {
             stats.addNeighborFills(filled);
             if (filled == 0) stats.incrementStuck();
             populationQueue.set(write++, key);
+
+            // Out of budget: keep the rest of the queue for the next tick instead of scanning it
+            if (guaranteedFillUsed) {
+                final long remaining = budgetNanos - (System.nanoTime() - startNanos);
+                if (remaining <= 0 || !budget.canAffordTerrainGen(remaining)) {
+                    for (int j = i + 1; j < populationQueue.size(); j++) {
+                        populationQueue.set(write++, populationQueue.getLong(j));
+                    }
+                    break;
+                }
+            }
         }
 
         if (write < populationQueue.size()) {
@@ -477,7 +488,7 @@ public class ChunkGenScheduler {
 
                 if (!(guaranteeFirst && filled == 0)) {
                     final long remaining = budgetNanos - (System.nanoTime() - startNanos);
-                    if (remaining <= 0) return filled;
+                    if (remaining <= 0 || !budget.canAffordTerrainGen(remaining)) return filled;
                 }
 
                 final long before = System.nanoTime();
