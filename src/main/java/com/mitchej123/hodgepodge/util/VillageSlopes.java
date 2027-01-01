@@ -4,26 +4,111 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.WeakHashMap;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.gen.NoiseGeneratorPerlin;
 import net.minecraft.world.gen.structure.MapGenStructureIO;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.StructureVillagePieces;
 
+import com.google.common.collect.ImmutableSet;
 import com.mitchej123.hodgepodge.mixins.early.minecraft.world.AccessorVillageComponent;
 import com.mitchej123.hodgepodge.mixins.early.minecraft.world.AccessorVillageHeight;
 
 public final class VillageSlopes {
 
     private static final int RADIUS = 8;
+    private static final NoiseGeneratorPerlin SLOPE_NOISE = new NoiseGeneratorPerlin(new Random(0), 1);
+    private static final ImmutableSet<String> VN_VILLAGES = ImmutableSet
+            .of("VNPl", "VNDe", "VNTa", "VNSa", "VNSn", "VNJu", "VNSw");
+    private static final ImmutableSet<String> VN_BUILDINGS = ImmutableSet.of(
+            "AnP1",
+            "AnP2",
+            "AnP3",
+            "ArH1",
+            "ArH2",
+            "ArHo",
+            "Arm1",
+            "Arm2",
+            "ArmH",
+            "BiH1",
+            "BuSh",
+            "But1",
+            "But2",
+            "ButS",
+            "CaH1",
+            "CaH2",
+            "CaHo",
+            "Car1",
+            "FiC1",
+            "FiC2",
+            "Fis1",
+            "FisC",
+            "FlH1",
+            "FlH2",
+            "FlHo",
+            "Fle1",
+            "FshC",
+            "LaHo",
+            "Lib1",
+            "Lib2",
+            "Libr",
+            "MaHo",
+            "Mas1",
+            "Mas2",
+            "MasH",
+            "MeH1",
+            "MeH2",
+            "MeH3",
+            "MeH4",
+            "ShH1",
+            "ShH2",
+            "She1",
+            "ShpH",
+            "SmH1",
+            "SmH2",
+            "SmH3",
+            "SmH4",
+            "SmH5",
+            "SmH6",
+            "SmH7",
+            "SmH8",
+            "StAP",
+            "Sta1",
+            "Sta2",
+            "Stbl",
+            "TSm1",
+            "TSm2",
+            "Tan1",
+            "Tan2",
+            "Tann",
+            "Tem1",
+            "Tem2",
+            "Tem3",
+            "Tem4",
+            "Temp",
+            "ToSm",
+            "Tsn1",
+            "WSm1",
+            "WSm2",
+            "WdAP",
+            "WeSm",
+            "WpSm");
     private static final Map<StructureVillagePieces.Village, Integer> heights = new WeakHashMap<>();
     private static final Map<StructureVillagePieces.Village, List<StructureBoundingBox>> pendingSlopes = new WeakHashMap<>();
 
     private VillageSlopes() {}
+
+    static boolean hasVillageYard(String id) {
+        return id != null && id.length() == 8
+                && VN_VILLAGES.contains(id.substring(0, 4))
+                && VN_BUILDINGS.contains(id.substring(4));
+    }
 
     public static void generate(World world, StructureBoundingBox area, List<?> pieces) {
         int width = area.maxX - area.minX + 1;
@@ -47,10 +132,10 @@ public final class VillageSlopes {
             }
             boolean vanilla = hasStoneBase(house.getClass());
             String id = MapGenStructureIO.func_143036_a(house);
-            if ("VNPlStD1".equals(id)) continue;
-            boolean plains = id != null && id.startsWith("VNPl") && !id.startsWith("VNPlMP");
+            if (id != null && id.startsWith("VN") && (id.endsWith("StD1") || id.endsWith("StDe"))) continue;
+            boolean hasYard = hasVillageYard(id);
             int level = vanilla ? terraceHeight(world, house, area) : frontHeight(world, house, box);
-            if (plains) {
+            if (hasYard) {
                 List<StructureBoundingBox> missed;
                 synchronized (pendingSlopes) {
                     if (level <= 0) {
@@ -71,11 +156,11 @@ public final class VillageSlopes {
                     int dz = Math.max(0, Math.max(box.minZ - z, z - box.maxZ));
                     int index = (z - area.minZ) * width + x - area.minX;
                     if (targets[index] == null) targets[index] = new TerrainBlend();
-                    targets[index].add(level, dx, dz, plains);
+                    targets[index].add(level, dx, dz, hasYard);
                     if (level > 0) {
                         int limit = cutLimit(level, dx, dz);
                         limits[index] = Math.min(limits[index], limit);
-                        if (vanilla || (plains && (dx != 0 || dz != 0))) cuts[index] = Math.min(cuts[index], limit);
+                        if (vanilla || (hasYard && (dx != 0 || dz != 0))) cuts[index] = Math.min(cuts[index], limit);
                     }
                 }
             }
@@ -85,9 +170,9 @@ public final class VillageSlopes {
             if (blend == null || blend.protectedColumn) continue;
             int x = area.minX + i % width, z = area.minZ + i / width;
             int ground = world.getTopSolidOrLiquidBlock(x, z) - 1;
-            int target = Math.min(blend.height(ground), limits[i]);
+            int target = Math.min(blend.height(ground, world.getSeed(), x, z), limits[i]);
             int cut = blend.cutHeight(cuts[i], target);
-            fill(world, x, z, target, cut, 2);
+            fill(world, x, z, target, cut, blend.maxCut(), true);
         }
         for (Object piece : pieces) {
             if (!(piece instanceof StructureVillagePieces.Road road)) continue;
@@ -110,18 +195,23 @@ public final class VillageSlopes {
                         continue columns;
                 }
                 int ground = world.getTopSolidOrLiquidBlock(x, z) - 1;
-                int target = slopeHeight(box, level, x, z, ground);
-                if (target > ground) fill(world, x, z, target, Integer.MAX_VALUE, 0);
+                TerrainBlend blend = slopeBlend(box, level, x, z);
+                int limit = cutLimit(
+                        level,
+                        Math.max(box.minX - x, Math.max(0, x - box.maxX)),
+                        Math.max(box.minZ - z, Math.max(0, z - box.maxZ)));
+                int target = Math.min(blend.height(ground, world.getSeed(), x, z), limit);
+                fill(world, x, z, target, blend.cutHeight(limit, target), blend.maxCut(), true);
             }
         }
     }
 
-    static int slopeHeight(StructureBoundingBox box, int level, int x, int z, int ground) {
+    static TerrainBlend slopeBlend(StructureBoundingBox box, int level, int x, int z) {
         int dx = Math.max(0, Math.max(box.minX - x, x - box.maxX));
         int dz = Math.max(0, Math.max(box.minZ - z, z - box.maxZ));
         TerrainBlend blend = new TerrainBlend();
         blend.add(level, dx, dz, false);
-        return blend.height(ground);
+        return blend;
     }
 
     private static final int MAX_PATH_CUT = 6;
@@ -161,7 +251,7 @@ public final class VillageSlopes {
             for (int j = edge; j < edge + 3; j++) {
                 int x = alongX ? i : j;
                 int z = alongX ? j : i;
-                if (area.isVecInside(x, 64, z)) fill(world, x, z, vn ? level : 0, level, MAX_PATH_CUT);
+                if (area.isVecInside(x, 64, z)) fill(world, x, z, vn ? level : 0, level, MAX_PATH_CUT, false);
             }
         }
     }
@@ -264,12 +354,12 @@ public final class VillageSlopes {
         private double weightedHeight, weight, strongest;
         private boolean protectedColumn;
         private int yard;
-        private boolean insidePlains;
+        private boolean insideYard;
 
-        void add(int level, int dx, int dz, boolean plains) {
+        void add(int level, int dx, int dz, boolean hasYard) {
             if (dx == 0 && dz == 0) {
-                if (plains) {
-                    insidePlains = true;
+                if (hasYard) {
+                    insideYard = true;
                     yard = level;
                 } else protectedColumn = true;
                 return;
@@ -284,14 +374,29 @@ public final class VillageSlopes {
         }
 
         int cutHeight(int limit, int target) {
-            return insidePlains || limit == Integer.MAX_VALUE ? Integer.MAX_VALUE : Math.min(limit, target);
+            return insideYard || limit == Integer.MAX_VALUE ? Integer.MAX_VALUE : Math.min(limit, target);
+        }
+
+        int maxCut() {
+            return 2 + (int) Math.round(4 * strongest);
+        }
+
+        int height(int ground, long seed, int x, int z) {
+            if (strongest == 0 || strongest == 1 || protectedColumn || insideYard) return height(ground);
+            int offset = Long.hashCode(seed);
+            double noise = SLOPE_NOISE.func_151601_a(x / 8.0 + (offset & 65535), z / 8.0 + (offset >>> 16));
+            return height(ground, strongest + noise * strongest * (1 - strongest));
         }
 
         int height(int ground) {
+            return height(ground, strongest);
+        }
+
+        private int height(int ground, double influence) {
             if (protectedColumn) return ground;
             if (yard > 0) return Math.max(ground, yard);
             if (weight == 0) return ground;
-            return (int) Math.round(ground + (weightedHeight / weight - ground) * strongest);
+            return (int) Math.round(ground + (weightedHeight / weight - ground) * influence);
         }
     }
 
@@ -327,7 +432,7 @@ public final class VillageSlopes {
                 || block == Blocks.stone;
     }
 
-    private static void fill(World world, int x, int z, int target, int limit, int maxCut) {
+    private static void fill(World world, int x, int z, int target, int limit, int maxCut, boolean allowLeaves) {
         int ground = world.getTopSolidOrLiquidBlock(x, z) - 1;
         if (ground > limit && ground - limit <= maxCut) {
             BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
@@ -337,8 +442,12 @@ public final class VillageSlopes {
                 if (block == Blocks.air || block.getMaterial().isLiquid() || !natural(block, biome)) return;
             }
             Block above = world.getBlock(x, ground + 1, z);
-            if (above != Blocks.air && above != Blocks.tallgrass && above != Blocks.snow_layer) return;
-            for (int y = ground + 1; y > limit; y--) world.setBlock(x, y, z, Blocks.air, 0, 2);
+            if (above != Blocks.air && above != Blocks.tallgrass
+                    && above != Blocks.snow_layer
+                    && !(allowLeaves && above.isLeaves(world, x, ground + 1, z)))
+                return;
+            int topY = above == Blocks.tallgrass || above == Blocks.snow_layer ? ground + 1 : ground;
+            for (int y = topY; y > limit; y--) world.setBlock(x, y, z, Blocks.air, 0, 2);
             world.setBlock(x, limit, z, biome.topBlock, 0, 2);
             return;
         }
