@@ -210,6 +210,11 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixPlayerCloningOnReconnect;
 
+    @Config.Comment("Close a player's windows before saving them on logout or server stop, and before dropping their items on "
+            + "death, so that nothing changes their items afterwards")
+    @Config.DefaultBoolean(true)
+    public static boolean closeWindowsBeforePlayerSave;
+
     @Config.Comment("Prevents crash if server sends itemStack with index larger than client's container")
     @Config.DefaultBoolean(true)
     public static boolean fixNetHandlerPlayClientHandleSetSlot;
