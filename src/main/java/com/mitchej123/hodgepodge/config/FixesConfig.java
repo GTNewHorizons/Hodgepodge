@@ -978,6 +978,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixHungerOverhaulRestore0Hunger;
 
+    @Config.Comment("Fix right click harvesting being skipped while holding Pam's HarvestCraft crop foods")
+    @Config.DefaultBoolean(true)
+    public static boolean fixHungerOverhaulHarvestHoldingSeedFood;
+
     // Immersive Engineering
 
     @Config.Comment("Immersive Engineering Java 12 compatibility patch")
