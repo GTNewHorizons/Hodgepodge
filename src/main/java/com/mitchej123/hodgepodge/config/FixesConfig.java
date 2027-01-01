@@ -787,6 +787,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixCofhNullByteArray;
 
+    @Config.Comment("Improve handling of COFH's friends list")
+    @Config.DefaultBoolean(true)
+    public static boolean fixCofhFriendsList;
+
     // Extra TiC
 
     @Config.Comment("Disable ExtraTic's Integration with Metallurgy 3 Precious Materials Module: (Brass, Silver, Electrum & Platinum)")
