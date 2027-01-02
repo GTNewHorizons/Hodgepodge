@@ -1756,6 +1756,12 @@ public enum Mixins implements IMixins {
             .addRequiredMod(TargetedMod.HUNGER_OVERHAUL)
             .addRequiredMod(TargetedMod.HARVESTCRAFT)
             .setPhase(Phase.LATE)),
+    HUNGER_OVERHAUL_HARVEST_HOLDING_SEED_FOOD(new MixinBuilder("Fix right click harvest while holding Pam's crop foods")
+            .addCommonMixins("hungeroverhaul.MixinIguanaEventHook_HarvestHoldingSeedFood")
+            .setApplyIf(() -> FixesConfig.fixHungerOverhaulHarvestHoldingSeedFood)
+            .addRequiredMod(TargetedMod.HUNGER_OVERHAUL)
+            .addRequiredMod(TargetedMod.HARVESTCRAFT)
+            .setPhase(Phase.LATE)),
 
     // Thaumcraft
     SPEEDUP_GET_INFUSION_RECIPES(new MixinBuilder()
