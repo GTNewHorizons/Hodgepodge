@@ -384,6 +384,10 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.world.MixinWorldLightValue")
             .setApplyIf(() -> FixesConfig.fixGetBlockLightValue)
             .setPhase(Phase.EARLY)),
+    VILLAGE_SLOPES(new MixinBuilder("Shape slopes around village buildings")
+            .addCommonMixins("minecraft.world.AccessorVillageHeight","minecraft.world.AccessorVillageComponent", "minecraft.world.MixinStructureStart")
+            .setApplyIf(() -> TweaksConfig.villageSlopes)
+            .setPhase(Phase.EARLY)),
     VILLAGE_UNCHECKED_GET_BLOCK(new MixinBuilder("Fix Village unchecked getBlock")
             .addCommonMixins(
                     "minecraft.world.MixinVillage",

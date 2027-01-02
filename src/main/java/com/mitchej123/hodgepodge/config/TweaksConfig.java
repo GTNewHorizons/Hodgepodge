@@ -8,6 +8,10 @@ public class TweaksConfig {
 
     // Minecraft
 
+    @Config.Comment("Add level ground and gentle slopes around new village buildings (experimental)")
+    @Config.DefaultBoolean(true)
+    public static boolean villageSlopes;
+
     @Config.Comment("Sign input counts visible characters only, ignoring color format codes like &RRGGBB")
     @Config.DefaultBoolean(true)
     public static boolean signInputIgnoresFormatCodes;
