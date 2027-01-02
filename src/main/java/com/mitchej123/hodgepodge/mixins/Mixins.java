@@ -843,7 +843,7 @@ public enum Mixins implements IMixins {
             .setPhase(Phase.EARLY)),
     FIX_NBT_ARRAY_SIZE_TRACKING(new MixinBuilder("Count the size of NBT arrays correctly")
             .addCommonMixins("minecraft.nbt.MixinNBTTagArrays_SizeTracking")
-            .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking)
+            .setApplyIf(() -> FixesConfig.fixNbtArraySizeTracking || FixesConfig.changeMaxNetworkNbtSizeLimit)
             .setPhase(Phase.EARLY)),
     CHANGE_MAX_NETWORK_NBT_SIZE_LIMIT(new MixinBuilder("Modify the maximum NBT size limit as received from network packets")
             .addCommonMixins("minecraft.network.MixinPacketBuffer")
@@ -1134,6 +1134,10 @@ public enum Mixins implements IMixins {
                     "minecraft.fastload.MixinChunk_SendWithoutPopulation",
                     "minecraft.fastload.MixinChunk_KeepPlayersOnUnload")
             .setApplyIf(() -> SpeedupsConfig.throttleChunkGeneration)
+            .setPhase(Phase.EARLY)),
+    PRIORITIZE_NEARBY_CHUNKS(new MixinBuilder("Send nearby chunks first")
+            .addCommonMixins("minecraft.fastload.MixinEntityPlayerMP_ChunkSendOrder")
+            .setApplyIf(() -> true)
             .setPhase(Phase.EARLY)),
     FAST_CHUNK_SENDING(new MixinBuilder("Removes hard caps on chunk sending speed")
             .addCommonMixins("minecraft.fastload.MixinEntityPlayerMP")
