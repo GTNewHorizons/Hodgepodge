@@ -32,6 +32,9 @@ entity.MinecartCommandBlock.name=Minecart with Command Block
 
 commands.time.get=The current world time is %s (time of day: %s)
 commands.time.usageWithGet=/time <set|add> <value> OR /time get
+commands.hodgepodge.op.usage=/op <player> [set [level]]
+commands.hodgepodge.op.set.success=Set %s's operator level to %s
+commands.hodgepodge.op.set.disabled=The server's default operator level must be at least 1 to use /op set
 
 hodgepodge.soundsmenu.refreshsounds=Refresh Sounds
 hodgepodge.soundsmenu.enhancements=Sound Enhancements...
