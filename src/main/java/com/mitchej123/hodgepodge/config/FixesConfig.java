@@ -328,6 +328,10 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixResourcePackOpening;
 
+    @Config.Comment("Remember a declined server resource pack prompt, and only download server resource packs over http or https (both as in 1.8)")
+    @Config.DefaultBoolean(true)
+    public static boolean fixServerResourcePackPrompt;
+
     @Config.Comment("Fix too many allocations from Chunk Coordinate Int Pair")
     @Config.DefaultBoolean(true)
     public static boolean fixTooManyAllocationsChunkPositionIntPair;
