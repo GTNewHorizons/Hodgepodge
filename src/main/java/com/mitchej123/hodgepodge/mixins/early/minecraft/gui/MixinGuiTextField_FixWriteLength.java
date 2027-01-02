@@ -25,7 +25,8 @@ public abstract class MixinGuiTextField_FixWriteLength {
     @Shadow
     private int selectionEnd;
 
-    @ModifyVariable(method = "writeText", at = @At("STORE"), ordinal = 2)
+    // Only the first store sets the available space. A later store sets how far the caret moves.
+    @ModifyVariable(method = "writeText", at = @At(value = "STORE", ordinal = 0), ordinal = 2)
     private int hodgepodge$countSelectionAsFree(int room) {
         return this.maxStringLength - this.text.length() + Math.abs(this.cursorPosition - this.selectionEnd);
     }
