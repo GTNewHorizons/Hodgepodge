@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.3-GTNH",
+  "package": "com.mitchej123.hodgepodge.mixins.early.minecraft",
+  "target": "@env(DEFAULT)",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "chunkloading.pathfinding.MixinWorld_Pathfinding",
+    "chunkloading.pathfinding.MixinPathFinder",
+    "chunkloading.pathfinding.MixinPathNavigate"
+  ]
+}

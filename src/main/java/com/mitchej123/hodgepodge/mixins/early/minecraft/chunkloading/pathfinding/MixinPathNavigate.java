@@ -1,57 +1,71 @@
 package com.mitchej123.hodgepodge.mixins.early.minecraft.chunkloading.pathfinding;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.pathfinding.PathEntity;
+import net.minecraft.entity.ai.EntityMoveHelper;
 import net.minecraft.pathfinding.PathNavigate;
-import net.minecraft.util.MathHelper;
+import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mitchej123.hodgepodge.mixins.hooks.PathfindingChunkGuards;
 
 @Mixin(PathNavigate.class)
 public abstract class MixinPathNavigate {
 
     @Shadow
-    public abstract float getPathSearchRange();
-
-    @Shadow
     private EntityLiving theEntity;
 
-    @Inject(
-            method = "getPathToXYZ",
-            cancellable = true,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/World;getEntityPathToXYZ(Lnet/minecraft/entity/Entity;IIIFZZZZ)Lnet/minecraft/pathfinding/PathEntity;"))
-    private void checkExist(double x, double y, double z, CallbackInfoReturnable<PathEntity> cir) {
-        final int x1 = MathHelper.floor_double(this.theEntity.posX);
-        final int y1 = MathHelper.floor_double(this.theEntity.posY);
-        final int z1 = MathHelper.floor_double(this.theEntity.posZ);
-        final int range = (int) (this.getPathSearchRange() + 8.0F);
-        if (!this.theEntity.worldObj
-                .checkChunksExist(x1 - range, y1 - range, z1 - range, x1 + range, y1 + range, z1 + range)) {
-            cir.setReturnValue(null);
+    @Shadow
+    private World worldObj;
+
+    @Shadow
+    public abstract boolean noPath();
+
+    @Shadow
+    public abstract void clearPathEntity();
+
+    @Inject(method = "onUpdateNavigation", at = @At("HEAD"), cancellable = true)
+    private void hodgepodge$guardEntityChunkOnUpdate(CallbackInfo ci) {
+        if (!this.noPath() && !PathfindingChunkGuards.isLoaded(worldObj, theEntity)) {
+            this.clearPathEntity();
+            ci.cancel();
         }
     }
 
-    @Inject(
-            method = "getPathToEntityLiving",
-            cancellable = true,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/World;getPathEntityToEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/Entity;FZZZZ)Lnet/minecraft/pathfinding/PathEntity;"))
-    private void checkExist(Entity other, CallbackInfoReturnable<PathEntity> cir) {
-        final int x1 = MathHelper.floor_double(this.theEntity.posX);
-        final int y1 = MathHelper.floor_double(this.theEntity.posY + 1.0D);
-        final int z1 = MathHelper.floor_double(this.theEntity.posZ);
-        final int range = (int) (this.getPathSearchRange() + 16.0F);
-        if (!this.theEntity.worldObj
-                .checkChunksExist(x1 - range, y1 - range, z1 - range, x1 + range, y1 + range, z1 + range)) {
-            cir.setReturnValue(null);
+    @WrapOperation(
+            method = "onUpdateNavigation",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ai/EntityMoveHelper;setMoveTo(DDDD)V"))
+    private void hodgepodge$guardMoveTargetChunk(EntityMoveHelper instance, double x, double y, double z, double speed,
+            Operation<Void> original) {
+        // A shortcut may skip chunks that unloaded since the previous tick.
+        if (!PathfindingChunkGuards
+                .isSegmentLoaded(worldObj.getChunkProvider(), theEntity.posX, theEntity.posZ, x, z)) {
+            this.clearPathEntity();
+            return;
+        }
+        original.call(instance, x, y, z, speed);
+    }
+
+    @WrapOperation(
+            method = "isInLiquid",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityLiving;handleLavaMovement()Z"))
+    private boolean hodgepodge$guardLavaMovementInLiquidCheck(EntityLiving entity, Operation<Boolean> original) {
+        return PathfindingChunkGuards.handleLavaMovementSafe(entity, original);
+    }
+
+    @Inject(method = "isPositionClear", at = @At("HEAD"), cancellable = true)
+    private void hodgepodge$guardUnloadedChunks(int x, int y, int z, int sizeX, int sizeY, int sizeZ, Vec3 origin,
+            double dirX, double dirZ, CallbackInfoReturnable<Boolean> cir) {
+        if (!worldObj.checkChunksExist(x, 0, z, x + sizeX - 1, 0, z + sizeZ - 1)) {
+            cir.setReturnValue(false);
         }
     }
 }
