@@ -32,7 +32,8 @@ public class MixinChunkProviderServer_DeferPopulation {
     @WrapMethod(method = "populate")
     private void hodgepodge$countPopulationDepth(IChunkProvider provider, int x, int z, Operation<Void> original) {
         final var scheduler = ChunkGenScheduler.forDimension(worldObj.provider.dimensionId);
-        if (scheduler.getPopulationDepth() > 0 && ChunkGenScheduler.hasTickingStarted()) {
+        if ((scheduler.getPopulationDepth() > 0 || scheduler.isDeferringPopulate())
+                && ChunkGenScheduler.hasTickingStarted()) {
             final Chunk chunk = (Chunk) loadedChunkHashMap.getValueByKey(ChunkPosUtil.toLong(x, z));
             if (chunk != null) scheduler.trackIfUnpopulated(chunk, x, z);
             return;
